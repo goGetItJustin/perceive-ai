@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PERCEIVE: Time, Senses & AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --card: #FFFFFF;
+      --ink: #1A1D20;
+      --muted: #64748B;
+      --border: #E5E7EB;
+      --human: #2563EB;
+      --fly: #EA580C;
+      --turtle: #059669;
+      --bio: #7C3AED;
+      --ai26: #64748B;
+      --ai31: #0891B2;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Editorial Canvas container */
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Crisp segmented toggle */
+    .mode-pill {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Animated scoreboard bars */
+    .score-bar-fill {
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Subtle button press */
+    .btn-press:active {
+      transform: scale(0.97);
+    }
+
+    /* Active tab underline */
+    .challenge-tab {
+      transition: all 0.18s ease;
+    }
+    .challenge-tab.active {
+      background: #1A1D20;
+      color: #FFFFFF;
+      border-color: #1A1D20;
+      box-shadow: 0 2px 8px rgba(26, 29, 32, 0.14);
+    }
+    .lens-btn {
+      transition: all 0.18s ease;
+    }
+    .lens-btn.active {
+      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--lens-color, #2563EB);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="w-full bg-white/90 backdrop-blur-md border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" opacity="0.35"/>
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none text-slate-900">PERCEIVE</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Experience time &amp; senses across biology and silicon</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Mode Toggle + Audio Toggle -->
+      <div class="flex items-center gap-2.5">
+        <!-- Segmented Toggle: Simple vs Tech Mode -->
+        <div class="inline-flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200" role="group" aria-label="Display mode">
+          <button id="btn-simple-mode" onclick="setDisplayMode('simple')" class="mode-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm">
+            Simple Mode
+          </button>
+          <button id="btn-tech-mode" onclick="setDisplayMode('tech')" class="mode-pill px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-900">
+            Tech Mode
+          </button>
+        </div>
+
+        <!-- Audio Mute/Unmute -->
+        <button id="btn-audio" onclick="toggleAudio()" title="Toggle procedural sound effects" class="btn-press inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-semibold text-slate-700">
+          <svg id="icon-audio-on" class="w-4 h-4 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="icon-audio-off" class="w-4 h-4 text-slate-400 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+          <span id="audio-label" class="hidden sm:inline">Sound On</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col gap-5">
+
+    <!-- CHALLENGE TABS -->
+    <nav class="flex flex-wrap items-center gap-2" aria-label="Mini-challenges">
+      <button onclick="selectChallenge('swat')" id="tab-swat" class="challenge-tab active btn-press flex items-center gap-2 px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-sm font-semibold text-slate-700 hover:bg-stone-50">
+        <span class="text-base">🪰</span>
+        <span>1. The Swat</span>
+        <span class="hidden sm:inline text-[11px] font-normal opacity-75">Time &amp; Vision</span>
+      </button>
+      <button onclick="selectChallenge('night')" id="tab-night" class="challenge-tab btn-press flex items-center gap-2 px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-sm font-semibold text-slate-700 hover:bg-stone-50">
+        <span class="text-base">🦇</span>
+        <span>2. Night Hunt</span>
+        <span class="hidden sm:inline text-[11px] font-normal opacity-75">Sound &amp; Sonar</span>
+      </button>
+      <button onclick="selectChallenge('trail')" id="tab-trail" class="challenge-tab btn-press flex items-center gap-2 px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-sm font-semibold text-slate-700 hover:bg-stone-50">
+        <span class="text-base">🐕</span>
+        <span>3. Follow the Trail</span>
+        <span class="hidden sm:inline text-[11px] font-normal opacity-75">Smell as Time</span>
+      </button>
+    </nav>
+
+    <!-- MAIN GAME CARD -->
+    <section class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+
+      <!-- Instruction & Live Status Banner -->
+      <div class="px-4 sm:px-6 py-3.5 border-b border-stone-100 bg-stone-50/70 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0"></span>
+          <p id="instruction-text" class="text-sm font-medium text-slate-700">
+            Move your cursor (or arrow keys / WASD) to dodge incoming swats for 10 seconds.
+          </p>
+        </div>
+
+        <!-- HUD Counters -->
+        <div class="flex items-center gap-4 text-xs sm:text-sm font-mono-tech font-semibold text-slate-800 shrink-0">
+          <div id="hud-metric-1">TIME: <span id="val-timer" class="text-slate-950">10.0s</span></div>
+          <div id="hud-metric-2">SCORE: <span id="val-score" class="text-slate-950">0</span></div>
+          <div id="hud-tech-spec" class="hidden px-2 py-0.5 rounded-md bg-slate-900 text-cyan-300 text-[11px]"></div>
+        </div>
+      </div>
+
+      <!-- LENS SELECTOR ROW -->
+      <div class="px-4 sm:px-6 py-3 border-b border-stone-100 flex flex-wrap items-center gap-2" id="lens-selector">
+        <!-- Populated dynamically per challenge -->
+      </div>
+
+      <!-- CANVAS WRAPPER -->
+      <div class="relative w-full h-[380px] sm:h-[440px] bg-slate-950 select-none overflow-hidden" id="canvas-wrapper">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Start / End Overlay inside Canvas -->
+        <div id="canvas-overlay" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-slate-950/65 backdrop-blur-[2px] transition-opacity">
+          <div id="overlay-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-semibold mb-3 border border-white/20">
+            🪰 Challenge 1 · Human Lens
+          </div>
+          <h2 id="overlay-title" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-2">
+            Ready to dodge?
+          </h2>
+          <p id="overlay-desc" class="text-sm sm:text-base text-slate-200 max-w-md mb-5">
+            Experience how time slows down for a housefly, turns choppy for a turtle, and becomes instant motion-only vision for AI 2031.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="btn-start" onclick="startRound()" class="btn-press px-6 py-3 rounded-xl bg-white text-slate-950 font-bold text-sm hover:bg-stone-100 shadow-lg transition">
+              Start Round
+            </button>
+            <button id="btn-try-next-lens" onclick="tryNextLens()" class="btn-press hidden px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-semibold text-sm transition">
+              Try Next Lens
+            </button>
+            <button id="btn-next-challenge" onclick="goNextChallenge()" class="btn-press hidden px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">
+              Next Challenge →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Quick Action Bar -->
+      <div class="px-4 sm:px-6 py-3 bg-stone-50/80 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span id="lens-caption" class="text-slate-600 font-medium">
+          Current Lens: <strong class="text-slate-900">Human</strong> — Normal speed, smooth color vision.
+        </span>
+        <div class="flex items-center gap-2">
+          <button onclick="startRound()" class="btn-press px-3 py-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 font-semibold text-slate-700">
+            Restart
+          </button>
+          <button onclick="showComparison()" class="btn-press px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 font-semibold text-white">
+            Run Comparison
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCOREBOARD & "AHA!" COMPARISON CARD -->
+    <section id="scoreboard-card" class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 sm:p-6">
+      <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
+            Performance &amp; Perception Comparison
+          </h3>
+          <p id="comparison-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            How your active lens stacks up against biology and the next 5 years of AI.
+          </p>
+        </div>
+        <span id="comparison-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-slate-700 border border-stone-200">
+          Simple View
+        </span>
+      </div>
+
+      <!-- Horizontal Bar Chart -->
+      <div id="comparison-bars" class="space-y-3.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Takeaway Box -->
+      <div id="takeaway-box" class="mt-5 p-4 rounded-xl bg-stone-50 border border-stone-200 text-sm text-slate-700 flex items-start gap-3">
+        <span class="text-lg shrink-0">💡</span>
+        <p id="takeaway-text" class="leading-relaxed">
+          Play a round or click <strong>Run Comparison</strong> to see why AI 2031's continuous event-driven sensors will surpass biological reaction ceilings.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIG & LENS DEFINITIONS
+    // =========================================================================
+    const LENS_CONFIG = {
+      swat: [
+        {
+          id: 'human', name: 'Human', color: '#2563EB', icon: '👁️',
+          simpleLabel: 'Normal speed vision',
+          techLabel: '60 Hz · ~150 ms · ~20 W',
+          spec: '60 Hz CFF | 150ms | ~20W',
+          scoreBench: 62,
+          benchSimple: '62% dodge rate (baseline)',
+          benchTech: '60 Hz · 150 ms latency · 20 W brain',
+          desc: 'Smooth color vision at 60 frames per second. Our baseline for experiencing time.'
+        },
+        {
+          id: 'fly', name: 'Housefly', color: '#EA580C', icon: '🪰',
+          simpleLabel: 'Slow-motion vision',
+          techLabel: '250 Hz · ~25 ms · ~0.001 W',
+          spec: '250 Hz CFF | 25ms | ~1mW',
+          scoreBench: 88,
+          benchSimple: '88% dodge rate (effortless)',
+          benchTech: '250 Hz · 25 ms reflex · ~1 mW',
+          desc: 'Time slows down to 0.35× speed with a pixelated compound-eye mosaic so dodging feels effortless.'
+        },
+        {
+          id: 'turtle', name: 'Turtle', color: '#059669', icon: '🐢',
+          simpleLabel: 'Choppy fast-forward',
+          techLabel: '15 Hz · ~400 ms · ~1 W',
+          spec: '15 Hz CFF | 400ms | ~1W',
+          scoreBench: 28,
+          benchSimple: '28% dodge rate (feels sudden)',
+          benchTech: '15 Hz · 400 ms latency · cold-blooded',
+          desc: 'Low refresh rate makes fast hazards jump across your screen in sudden leaps.'
+        },
+        {
+          id: 'ai26', name: 'AI 2026', color: '#64748B', icon: '🤖',
+          simpleLabel: 'Stop-start thinking',
+          techLabel: '3.3 Hz Batch · ~300 ms · ~400 W',
+          spec: '300ms Batch | RGB Tokens | ~400W',
+          scoreBench: 54,
+          benchSimple: '54% dodge rate (lags on bursts)',
+          benchTech: '300 ms token/frame cycle · ~400 W GPU',
+          desc: 'Pauses briefly every 300 ms to run object detection and draw bounding boxes before reacting.'
+        },
+        {
+          id: 'ai31', name: 'AI 2031', color: '#0891B2', icon: '⚡',
+          simpleLabel: 'Instant motion-only vision',
+          techLabel: '>1000 Hz Event · <2 ms · ~5 W',
+          spec: '1000+ Hz Event | <2ms | ~5W Edge',
+          scoreBench: 99,
+          benchSimple: '99% dodge rate (superhuman)',
+          benchTech: '>1000 Hz neuromorphic · <2 ms · ~5 W',
+          desc: 'Only changing pixels flash in electric cyan. Predictive vectors track hazards instantly.'
+        }
+      ],
+      night: [
+        {
+          id: 'bat', name: 'Bat', color: '#7C3AED', icon: '🦇',
+          simpleLabel: 'Click-echo sonar',
+          techLabel: 'Ultrasonic · µs echo · ~0.1 W',
+          spec: '40–100 kHz | µs precision | ~0.1W',
+          scoreBench: 89,
+          benchSimple: '89% accuracy (fast sonar)',
+          benchTech: 'Microsecond auditory ranging · ~0.1 W',
+          desc: 'Click or press Space to send out a chirp and expanding sonar ring that reveals targets briefly.'
+        },
+        {
+          id: 'human', name: 'Human', color: '#2563EB', icon: '👁️',
+          simpleLabel: 'Dim peripheral ring',
+          techLabel: 'Low-lux · 20–20k Hz · ~20 W',
+          spec: 'Dim light | Limited stereo | ~20W',
+          scoreBench: 34,
+          benchSimple: '34% accuracy (mostly blind)',
+          benchTech: 'No active sonar · weak dark acuity',
+          desc: 'Only a faint dim ring around your cursor. Hard to localize moving targets in total darkness.'
+        },
+        {
+          id: 'ai26', name: 'AI 2026', color: '#64748B', icon: '🤖',
+          simpleLabel: 'Slow periodic scan',
+          techLabel: '1.2s sweep · Coarse box · ~400 W',
+          spec: '0.8 Hz Audio Scan | ~400W',
+          scoreBench: 61,
+          benchSimple: '61% accuracy (delayed boxes)',
+          benchTech: '1.2 s discrete audio spectrogram sweep',
+          desc: 'Runs a coarse acoustic sweep every 1.2 seconds and drops rough bounding boxes where sound peaked.'
+        },
+        {
+          id: 'ai31', name: 'AI 2031', color: '#0891B2', icon: '⚡',
+          simpleLabel: 'Live heat + echo radar',
+          techLabel: '60 Hz Fused · Thermal+Sonar · ~8 W',
+          spec: 'Fused EM+Thermal+Sonar | ~8W',
+          scoreBench: 98,
+          benchSimple: '98% accuracy (instant lock)',
+          benchTech: 'Continuous ultrasonic + IR thermal fusion',
+          desc: 'Continuous fused ultrasonic and thermal sweep shows crisp heat silhouettes and distance vectors.'
+        }
+      ],
+      trail: [
+        {
+          id: 'dog', name: 'Dog', color: '#7C3AED', icon: '🐕',
+          simpleLabel: 'Luminous scent trail',
+          techLabel: '300M receptors · ppb · ~3 W',
+          spec: 'ppb Olfaction | 6s decay | ~3W',
+          scoreBench: 87,
+          benchSimple: '87% speed (follows past path)',
+          benchTech: 'Olfactory gradient memory · ~3 W',
+          desc: 'Bright, warm scent blobs linger and fade over 6 seconds—letting you literally see where the target was.'
+        },
+        {
+          id: 'human', name: 'Human', color: '#2563EB', icon: '👁️',
+          simpleLabel: 'Faint close footprints',
+          techLabel: '6M receptors · low · ~20 W',
+          spec: 'Weak olfaction | Sight-only',
+          scoreBench: 30,
+          benchSimple: '30% speed (almost no clues)',
+          benchTech: 'Minimal chemical trail persistence',
+          desc: 'No visible scent trail—only tiny faint footprints when you are already close.'
+        },
+        {
+          id: 'ai26', name: 'AI 2026', color: '#64748B', icon: '🤖',
+          simpleLabel: 'Stop-to-sniff pings',
+          techLabel: 'Discrete e-nose · 0.8s ping · ~30 W',
+          spec: 'MOS array | Discrete sample',
+          scoreBench: 58,
+          benchSimple: '58% speed (rough hints)',
+          benchTech: 'Periodic chemical sample when stationary',
+          desc: 'Pause briefly to take a discrete air sample and get a rough directional arrow.'
+        },
+        {
+          id: 'ai31', name: 'AI 2031', color: '#0891B2', icon: '⚡',
+          simpleLabel: 'Live scent heatmap',
+          techLabel: 'Nose-on-chip + ML · <5 ms · ~1 W',
+          spec: 'ML Vector Field | ppb | ~1W',
+          scoreBench: 97,
+          benchSimple: '97% speed (straight vector)',
+          benchTech: 'Continuous e-nose array + ML lead vector',
+          desc: 'Continuous chemical heatmap with concentration % and an exact lead vector pointing to the target.'
+        }
+      ]
+    };
+
+    const TAKEAWAYS = {
+      swat: {
+        simple: 'Notice how fast things feel when you switch from Turtle to Housefly—and then how AI 2031 skips the blur completely by watching only what moves.',
+        tech: 'Biological CFF tops out near ~250 Hz in flying insects due to metabolic costs. Neuromorphic event sensors bypass frame rates entirely, slashing latency below 2 ms at ~5 W.'
+      },
+      night: {
+        simple: 'Bats turn sound into a flashlight. By 2031, AI combines echo-radar and heat vision into one clear picture—all at the same time.',
+        tech: 'While bat echolocation achieves microsecond timing on a single acoustic channel, AI 2031 fuses ultrasonic ranging, mmWave radar, and LWIR thermal imaging simultaneously.'
+      },
+      trail: {
+        simple: 'Dogs don’t just smell what is here now—they smell the past. AI 2031 turns invisible scents into a live GPS arrow.',
+        tech: 'Emerging MOS/nano-material gas-sensor arrays paired with edge ML overcome drift and humidity noise to reconstruct real-time chemical plume vectors.'
+      }
+    };
+
+    // =========================================================================
+    // GLOBAL STATE
+    // =========================================================================
+    let displayMode = 'simple'; // 'simple' | 'tech'
+    let currentChallenge = 'swat';
+    let currentLensId = 'human';
+    let audioEnabled = true;
+    let audioCtx = null;
+
+    let rafId = null;
+    let isPlaying = false;
+    let lastTimestamp = 0;
+    let elapsedReal = 0;
+    let playerScoreRaw = 0;
+    let lastRecordedScorePct = null;
+
+    // Input state
+    const pointer = { x: 300, y: 200, active: false, moving: false, lastMoveTime: 0 };
+    const keys = {};
+
+    // Challenge-specific simulation state
+    let swatState = {};
+    let nightState = {};
+    let trailState = {};
+
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    const wrapper = document.getElementById('canvas-wrapper');
+    let W = 800, H = 420;
+
+    // =========================================================================
+    // AUDIO ENGINE (Web Audio API - procedural, zero external assets)
+    // =========================================================================
+    function ensureAudio() {
+      if (!audioEnabled) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      document.getElementById('icon-audio-on').classList.toggle('hidden', !audioEnabled);
+      document.getElementById('icon-audio-off').classList.toggle('hidden', audioEnabled);
+      document.getElementById('audio-label').textContent = audioEnabled ? 'Sound On' : 'Muted';
+      if (audioEnabled) ensureAudio();
+    }
+
+    function playChirp(pan = 0, freqStart = 2800, freqEnd = 900, dur = 0.08, vol = 0.12) {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freqStart, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(80, freqEnd), now + dur);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      if (ac.createStereoPanner) {
+        const panner = ac.createStereoPanner();
+        panner.pan.setValueAtTime(Math.max(-1, Math.min(1, pan)), now);
+        osc.connect(gain);
+        gain.connect(panner);
+        panner.connect(ac.destination);
+      } else {
+        osc.connect(gain);
+        gain.connect(ac.destination);
+      }
+      osc.start(now);
+      osc.stop(now + dur + 0.01);
+    }
+
+    function playTone(freq = 440, dur = 0.1, type = 'triangle', vol = 0.08) {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.01);
+    }
+
+    // =========================================================================
+    // RESIZE HANDLING
+    // =========================================================================
+    function resizeCanvas() {
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = Math.max(300, Math.floor(rect.width));
+      H = Math.max(300, Math.floor(rect.height));
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      if (!isPlaying) renderIdleFrame();
+    });
+
+    // =========================================================================
+    // INPUT HANDLING (Mouse, Touch, Keyboard)
+    // =========================================================================
+    function updatePointerFromEvent(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      pointer.x = Math.max(16, Math.min(W - 16, clientX - rect.left));
+      pointer.y = Math.max(16, Math.min(H - 16, clientY - rect.top));
+      pointer.active = true;
+      pointer.moving = true;
+      pointer.lastMoveTime = performance.now();
+    }
+
+    canvas.addEventListener('mousemove', updatePointerFromEvent);
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      updatePointerFromEvent(e);
+    }, { passive: false });
+
+    canvas.addEventListener('mousedown', (e) => {
+      ensureAudio();
+      updatePointerFromEvent(e);
+      if (isPlaying && currentChallenge === 'night') {
+        handleNightClick(pointer.x, pointer.y);
+      }
+    });
+    canvas.addEventListener('touchstart', (e) => {
+      ensureAudio();
+      updatePointerFromEvent(e);
+      if (isPlaying && currentChallenge === 'night') {
+        handleNightClick(pointer.x, pointer.y);
+      }
+    }, { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      keys[e.key.toLowerCase()] = true;
+      if (e.code === 'Space' && isPlaying && currentChallenge === 'night') {
+        e.preventDefault();
+        emitSonar(pointer.x, pointer.y);
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      keys[e.key.toLowerCase()] = false;
+    });
+
+    function applyKeyboardMove(dt) {
+      const speed = 340 * dt;
+      let moved = false;
+      if (keys['arrowleft'] || keys['a']) { pointer.x -= speed; moved = true; }
+      if (keys['arrowright'] || keys['d']) { pointer.x += speed; moved = true; }
+      if (keys['arrowup'] || keys['w']) { pointer.y -= speed; moved = true; }
+      if (keys['arrowdown'] || keys['s']) { pointer.y += speed; moved = true; }
+      if (moved) {
+        pointer.x = Math.max(16, Math.min(W - 16, pointer.x));
+        pointer.y = Math.max(16, Math.min(H - 16, pointer.y));
+        pointer.moving = true;
+        pointer.lastMoveTime = performance.now();
+      } else if (performance.now() - pointer.lastMoveTime > 120) {
+        pointer.moving = false;
+      }
+    }
+
+    // =========================================================================
+    // UI / MODE / NAVIGATION
+    // =========================================================================
+    function getActiveLens() {
+      const list = LENS_CONFIG[currentChallenge];
+      return list.find(l => l.id === currentLensId) || list[0];
+    }
+
+    function setDisplayMode(mode) {
+      displayMode = mode;
+      const bSimple = document.getElementById('btn-simple-mode');
+      const bTech = document.getElementById('btn-tech-mode');
+      if (mode === 'simple') {
+        bSimple.className = 'mode-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm';
+        bTech.className = 'mode-pill px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-900';
+      } else {
+        bTech.className = 'mode-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-cyan-300 shadow-sm';
+        bSimple.className = 'mode-pill px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-900';
+      }
+      renderLensButtons();
+      updateCaptionAndHud();
+      renderComparison();
+    }
+
+    function selectChallenge(ch) {
+      stopRound();
+      currentChallenge = ch;
+      currentLensId = LENS_CONFIG[ch][0].id;
+      lastRecordedScorePct = null;
+
+      ['swat', 'night', 'trail'].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.toggle('active', id === ch);
+      });
+
+      renderLensButtons();
+      updateCaptionAndHud();
+      resetOverlayForStart();
+      renderIdleFrame();
+      renderComparison();
+    }
+
+    function selectLens(lensId) {
+      stopRound();
+      currentLensId = lensId;
+      renderLensButtons();
+      updateCaptionAndHud();
+      resetOverlayForStart();
+      renderIdleFrame();
+      renderComparison();
+    }
+
+    function tryNextLens() {
+      const list = LENS_CONFIG[currentChallenge];
+      const idx = list.findIndex(l => l.id === currentLensId);
+      const next = list[(idx + 1) % list.length];
+      selectLens(next.id);
+    }
+
+    function goNextChallenge() {
+      const order = ['swat', 'night', 'trail'];
+      const next = order[(order.indexOf(currentChallenge) + 1) % order.length];
+      selectChallenge(next);
+    }
+
+    function renderLensButtons() {
+      const container = document.getElementById('lens-selector');
+      const list = LENS_CONFIG[currentChallenge];
+      container.innerHTML = `<span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Lens:</span>` +
+        list.map(l => {
+          const isActive = l.id === currentLensId;
+          const sub = displayMode === 'simple' ? l.simpleLabel : l.techLabel;
+          return `
+            <button onclick="selectLens('${l.id}')"
+              style="--lens-color: ${l.color}; border-color: ${isActive ? l.color : '#E5E7EB'}; background: ${isActive ? l.color + '14' : '#FFFFFF'};"
+              class="lens-btn ${isActive ? 'active' : ''} flex items-center gap-2 px-3 py-1.5 rounded-xl border text-left">
+              <span class="text-base leading-none">${l.icon}</span>
+              <span class="leading-tight">
+                <span class="block text-xs font-bold text-slate-900">${l.name}</span>
+                <span class="block text-[10px] ${displayMode === 'tech' ? 'font-mono-tech text-slate-600' : 'text-slate-500'}">${sub}</span>
+              </span>
+            </button>
+          `;
+        }).join('');
+    }
+
+    function updateCaptionAndHud() {
+      const lens = getActiveLens();
+      document.getElementById('status-dot').style.backgroundColor = lens.color;
+      document.getElementById('lens-caption').innerHTML =
+        `Current Lens: <strong style="color:${lens.color}">${lens.icon} ${lens.name}</strong> — ${lens.desc}`;
+
+      const techPill = document.getElementById('hud-tech-spec');
+      if (displayMode === 'tech') {
+        techPill.classList.remove('hidden');
+        techPill.textContent = lens.spec;
+      } else {
+        techPill.classList.add('hidden');
+      }
+
+      const inst = document.getElementById('instruction-text');
+      const m1 = document.getElementById('hud-metric-1');
+      const m2 = document.getElementById('hud-metric-2');
+      if (currentChallenge === 'swat') {
+        inst.textContent = 'Move your cursor (or arrow keys / WASD) to dodge incoming swats for 10 seconds.';
+        m1.innerHTML = 'TIME: <span id="val-timer" class="text-slate-950">10.0s</span>';
+        m2.innerHTML = 'DODGED: <span id="val-score" class="text-slate-950">0</span>';
+      } else if (currentChallenge === 'night') {
+        inst.textContent = 'Click targets in the dark (press Space to send a sonar ping). Find all 3 within 20 seconds!';
+        m1.innerHTML = 'TIME: <span id="val-timer" class="text-slate-950">20.0s</span>';
+        m2.innerHTML = 'FOUND: <span id="val-score" class="text-slate-950">0/3</span>';
+      } else {
+        inst.textContent = 'Move across the arena to follow the target’s trail and catch it as fast as you can.';
+        m1.innerHTML = 'TIME: <span id="val-timer" class="text-slate-950">0.0s</span>';
+        m2.innerHTML = 'DIST: <span id="val-score" class="text-slate-950">--</span>';
+      }
+    }
+
+    function resetOverlayForStart() {
+      const lens = getActiveLens();
+      const overlay = document.getElementById('canvas-overlay');
+      overlay.classList.remove('opacity-0', 'pointer-events-none');
+      const chNames = { swat: 'Challenge 1', night: 'Challenge 2', trail: 'Challenge 3' };
+      const titles = {
+        swat: 'Ready to dodge?',
+        night: 'Enter the dark',
+        trail: 'Track the target'
+      };
+      document.getElementById('overlay-badge').textContent = `${lens.icon} ${chNames[currentChallenge]} · ${lens.name} Lens`;
+      document.getElementById('overlay-title').textContent = titles[currentChallenge];
+      document.getElementById('overlay-desc').textContent = lens.desc;
+      document.getElementById('btn-start').textContent = 'Start Round';
+      document.getElementById('btn-try-next-lens').classList.add('hidden');
+      document.getElementById('btn-next-challenge').classList.add('hidden');
+    }
+
+    function showEndOverlay(title, desc) {
+      const overlay = document.getElementById('canvas-overlay');
+      overlay.classList.remove('opacity-0', 'pointer-events-none');
+      document.getElementById('overlay-title').textContent = title;
+      document.getElementById('overlay-desc').textContent = desc;
+      document.getElementById('btn-start').textContent = 'Play Again';
+      document.getElementById('btn-try-next-lens').classList.remove('hidden');
+      document.getElementById('btn-next-challenge').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // SIMULATION LIFECYCLE
+    // =========================================================================
+    function stopRound() {
+      isPlaying = false;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function startRound() {
+      ensureAudio();
+      stopRound();
+      resizeCanvas();
+      pointer.x = W / 2;
+      pointer.y = H / 2;
+      elapsedReal = 0;
+      playerScoreRaw = 0;
+
+      if (currentChallenge === 'swat') initSwat();
+      if (currentChallenge === 'night') initNight();
+      if (currentChallenge === 'trail') initTrail();
+
+      document.getElementById('canvas-overlay').classList.add('opacity-0', 'pointer-events-none');
+      isPlaying = true;
+      lastTimestamp = performance.now();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function loop(ts) {
+      if (!isPlaying) return;
+      const rawDt = Math.min(0.05, (ts - lastTimestamp) / 1000);
+      lastTimestamp = ts;
+      elapsedReal += rawDt;
+
+      applyKeyboardMove(rawDt);
+
+      if (currentChallenge === 'swat') updateAndDrawSwat(rawDt, ts);
+      else if (currentChallenge === 'night') updateAndDrawNight(rawDt, ts);
+      else if (currentChallenge === 'trail') updateAndDrawTrail(rawDt, ts);
+
+      if (isPlaying) {
+        rafId = requestAnimationFrame(loop);
+      }
+    }
+
+    function renderIdleFrame() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = currentChallenge === 'night' ? '#05070B' : '#0F172A';
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle decorative grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 36) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 0; y < H; y += 36) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+    }
+
+    // =========================================================================
+    // CHALLENGE 1: THE SWAT (Visual Time Scale / CFF)
+    // =========================================================================
+    function initSwat() {
+      swatState = {
+        timeLeft: 10.0,
+        dodged: 0,
+        hits: 0,
+        spawnTimer: 0.4,
+        hazards: [],
+        turtleAccum: 0,
+        ai26Accum: 0,
+        ai26Freeze: 0,
+        ai26Boxes: [],
+        ai31Ghost: { x: W / 2, y: H / 2 },
+        flashTimer: 0
+      };
+    }
+
+    function spawnSwatHazard() {
+      const side = Math.floor(Math.random() * 4);
+      let x, y, vx, vy;
+      const speed = 260 + Math.random() * 140;
+      if (side === 0) { x = Math.random() * W; y = -35; }
+      else if (side === 1) { x = W + 35; y = Math.random() * H; }
+      else if (side === 2) { x = Math.random() * W; y = H + 35; }
+      else { x = -35; y = Math.random() * H; }
+
+      const angle = Math.atan2(pointer.y - y + (Math.random() - 0.5) * 60, pointer.x - x + (Math.random() - 0.5) * 60);
+      vx = Math.cos(angle) * speed;
+      vy = Math.sin(angle) * speed;
+      swatState.hazards.push({ x, y, vx, vy, r: 22 + Math.random() * 10, hit: false });
+    }
+
+    function updateAndDrawSwat(rawDt) {
+      const lens = currentLensId;
+      swatState.timeLeft = Math.max(0, 10 - elapsedReal);
+      if (swatState.flashTimer > 0) swatState.flashTimer -= rawDt;
+
+      // Time scaling per lens
+      let worldScale = 1.0;
+      if (lens === 'fly') worldScale = 0.35;       // 250 Hz slow-motion feel
+      else if (lens === 'turtle') worldScale = 1.45; // 15 Hz fast-forward sudden feel
+      else if (lens === 'ai31') worldScale = 0.9;
+
+      // AI 2026 batch pause simulation every 300ms
+      if (lens === 'ai26') {
+        swatState.ai26Accum += rawDt;
+        if (swatState.ai26Accum >= 0.30) {
+          swatState.ai26Accum = 0;
+          swatState.ai26Freeze = 0.08;
+          swatState.ai26Boxes = swatState.hazards.map(h => ({
+            x: h.x - h.r - 6, y: h.y - h.r - 6, s: (h.r + 6) * 2
+          }));
+          playTone(520, 0.03, 'square', 0.02);
+        }
+        if (swatState.ai26Freeze > 0) {
+          swatState.ai26Freeze -= rawDt;
+        }
+      }
+
+      const simDt = (lens === 'ai26' && swatState.ai26Freeze > 0) ? 0 : rawDt * worldScale;
+
+      swatState.spawnTimer -= simDt;
+      if (swatState.spawnTimer <= 0) {
+        spawnSwatHazard();
+        swatState.spawnTimer = lens === 'fly' ? 0.55 : (lens === 'turtle' ? 0.85 : 0.65);
+      }
+
+      // Move hazards
+      for (let i = swatState.hazards.length - 1; i >= 0; i--) {
+        const h = swatState.hazards[i];
+        h.x += h.vx * simDt;
+        h.y += h.vy * simDt;
+
+        // Check collision
+        const dist = Math.hypot(h.x - pointer.x, h.y - pointer.y);
+        if (!h.hit && dist < h.r + 12) {
+          h.hit = true;
+          swatState.hits++;
+          swatState.flashTimer = 0.18;
+          playTone(140, 0.14, 'sawtooth', 0.12);
+        }
+
+        // Offscreen = dodged
+        if (h.x < -80 || h.x > W + 80 || h.y < -80 || h.y > H + 80) {
+          if (!h.hit) {
+            swatState.dodged++;
+            playTone(660, 0.04, 'sine', 0.03);
+          }
+          swatState.hazards.splice(i, 1);
+        }
+      }
+
+      // Update AI 2031 auto-evade ghost
+      if (lens === 'ai31') {
+        let gx = W / 2, gy = H / 2;
+        let repelX = 0, repelY = 0;
+        swatState.hazards.forEach(h => {
+          const dx = swatState.ai31Ghost.x - h.x;
+          const dy = swatState.ai31Ghost.y - h.y;
+          const d = Math.max(20, Math.hypot(dx, dy));
+          if (d < 160) {
+            repelX += (dx / d) * (160 - d) * 3.5;
+            repelY += (dy / d) * (160 - d) * 3.5;
+          }
+        });
+        swatState.ai31Ghost.x = Math.max(28, Math.min(W - 28, swatState.ai31Ghost.x + (repelX + (gx - swatState.ai31Ghost.x) * 1.2) * rawDt));
+        swatState.ai31Ghost.y = Math.max(28, Math.min(H - 28, swatState.ai31Ghost.y + (repelY + (gy - swatState.ai31Ghost.y) * 1.2) * rawDt));
+      }
+
+      // Turtle choppy frame skipping
+      let shouldDraw = true;
+      if (lens === 'turtle') {
+        swatState.turtleAccum += rawDt;
+        if (swatState.turtleAccum < 1 / 12) shouldDraw = false;
+        else swatState.turtleAccum = 0;
+      }
+
+      if (shouldDraw) {
+        // Background
+        if (lens === 'ai31') {
+          ctx.fillStyle = '#030712';
+        } else if (lens === 'fly') {
+          ctx.fillStyle = '#1E1B18';
+        } else {
+          ctx.fillStyle = swatState.flashTimer > 0 ? '#450A0A' : '#0F172A';
+        }
+        ctx.fillRect(0, 0, W, H);
+
+        // Hazards
+        swatState.hazards.forEach(h => {
+          if (lens === 'ai31') {
+            // Event-vision: electric cyan motion edge + predictive vector
+            ctx.strokeStyle = '#22D3EE';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.65)';
+            ctx.beginPath();
+            ctx.moveTo(h.x, h.y);
+            ctx.lineTo(h.x + h.vx * 0.45, h.y + h.vy * 0.45);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          } else {
+            ctx.fillStyle = h.hit ? '#EF4444' : (lens === 'fly' ? '#FB923C' : '#F43F5E');
+            ctx.beginPath();
+            ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+        });
+
+        // AI 2026 Bounding Boxes & status text
+        if (lens === 'ai26') {
+          ctx.strokeStyle = '#94A3B8';
+          ctx.lineWidth = 1.5;
+          swatState.ai26Boxes.forEach(b => {
+            ctx.strokeRect(b.x, b.y, b.s, b.s);
+          });
+          if (swatState.ai26Freeze > 0) {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.fillRect(14, 14, 175, 28);
+            ctx.fillStyle = '#E2E8F0';
+            ctx.font = '12px JetBrains Mono, monospace';
+            ctx.fillText('analyzing frame...', 24, 32);
+          }
+        }
+
+        // Fly compound-eye hexagonal/mosaic overlay
+        if (lens === 'fly') {
+          ctx.strokeStyle = 'rgba(234, 88, 12, 0.16)';
+          ctx.lineWidth = 1;
+          const step = 28;
+          for (let y = 0; y < H; y += step) {
+            for (let x = 0; x < W; x += step) {
+              ctx.strokeRect(x, y, step, step);
+            }
+          }
+        }
+
+        // AI 2031 Auto-evade Ghost
+        if (lens === 'ai31') {
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.arc(swatState.ai31Ghost.x, swatState.ai31Ghost.y, 16, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#67E8F9';
+          ctx.font = '10px JetBrains Mono, monospace';
+          ctx.fillText('AI AUTO-EVADE', swatState.ai31Ghost.x - 36, swatState.ai31Ghost.y - 22);
+        }
+
+        // Player Avatar
+        const color = getActiveLens().color;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+
+      // Update HUD
+      document.getElementById('val-timer').textContent = swatState.timeLeft.toFixed(1) + 's';
+      document.getElementById('val-score').textContent = swatState.dodged;
+
+      if (swatState.timeLeft <= 0) {
+        const total = Math.max(1, swatState.dodged + swatState.hits);
+        const pct = Math.round((swatState.dodged / total) * 100);
+        lastRecordedScorePct = pct;
+        stopRound();
+        showEndOverlay(
+          `Dodged ${swatState.dodged} swats (${pct}%)`,
+          `With the ${getActiveLens().name} lens, you took ${swatState.hits} hit${swatState.hits === 1 ? '' : 's'}. Try another lens to feel the time-scale shift!`
+        );
+        renderComparison();
+      }
+    }
+
+    // =========================================================================
+    // CHALLENGE 2: NIGHT HUNT (Hearing & Echolocation)
+    // =========================================================================
+    function initNight() {
+      const targets = [];
+      for (let i = 0; i < 3; i++) {
+        targets.push({
+          x: 80 + Math.random() * (W - 160),
+          y: 80 + Math.random() * (H - 160),
+          vx: (Math.random() - 0.5) * 90,
+          vy: (Math.random() - 0.5) * 90,
+          r: 18,
+          found: false,
+          revealAlpha: 0
+        });
+      }
+      nightState = {
+        timeLeft: 20.0,
+        found: 0,
+        targets,
+        rings: [],
+        ai26Timer: 0.4,
+        ai26Boxes: []
+      };
+    }
+
+    function emitSonar(x, y) {
+      nightState.rings.push({ x, y, r: 8, maxR: Math.hypot(W, H) * 0.55 });
+      const pan = (x / W) * 2 - 1;
+      playChirp(pan, 3100, 950, 0.09, 0.14);
+    }
+
+    function handleNightClick(x, y) {
+      if (currentLensId === 'bat') emitSonar(x, y);
+      else playChirp((x / W) * 2 - 1, 900, 400, 0.05, 0.06);
+
+      nightState.targets.forEach(t => {
+        if (!t.found && Math.hypot(t.x - x, t.y - y) < t.r + 18) {
+          t.found = true;
+          nightState.found++;
+          playTone(880, 0.12, 'sine', 0.12);
+        }
+      });
+    }
+
+    function updateAndDrawNight(rawDt) {
+      const lens = currentLensId;
+      nightState.timeLeft = Math.max(0, 20 - elapsedReal);
+
+      // Update targets
+      nightState.targets.forEach(t => {
+        if (t.found) return;
+        t.x += t.vx * rawDt;
+        t.y += t.vy * rawDt;
+        if (t.x < 30 || t.x > W - 30) t.vx *= -1;
+        if (t.y < 30 || t.y > H - 30) t.vy *= -1;
+        if (t.revealAlpha > 0) t.revealAlpha = Math.max(0, t.revealAlpha - rawDt * 0.9);
+      });
+
+      // Update sonar rings
+      for (let i = nightState.rings.length - 1; i >= 0; i--) {
+        const ring = nightState.rings[i];
+        ring.r += 340 * rawDt;
+        nightState.targets.forEach(t => {
+          if (t.found) return;
+          const d = Math.hypot(t.x - ring.x, t.y - ring.y);
+          if (Math.abs(d - ring.r) < 16) {
+            t.revealAlpha = 1.0;
+            playTone(1800, 0.04, 'sine', 0.04);
+          }
+        });
+        if (ring.r > ring.maxR) nightState.rings.splice(i, 1);
+      }
+
+      // AI 2026 periodic sweep every 1.2s
+      if (lens === 'ai26') {
+        nightState.ai26Timer -= rawDt;
+        if (nightState.ai26Timer <= 0) {
+          nightState.ai26Timer = 1.2;
+          nightState.ai26Boxes = nightState.targets
+            .filter(t => !t.found)
+            .map(t => ({
+              x: t.x + (Math.random() - 0.5) * 35 - 26,
+              y: t.y + (Math.random() - 0.5) * 35 - 26,
+              s: 52
+            }));
+          playTone(420, 0.06, 'square', 0.03);
+        }
+      }
+
+      // Draw pitch-black arena
+      ctx.fillStyle = '#030508';
+      ctx.fillRect(0, 0, W, H);
+
+      // Human dim peripheral ring
+      if (lens === 'human') {
+        const grad = ctx.createRadialGradient(pointer.x, pointer.y, 10, pointer.x, pointer.y, 95);
+        grad.addColorStop(0, 'rgba(37, 99, 235, 0.25)');
+        grad.addColorStop(1, 'rgba(3, 5, 8, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, 95, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Sonar rings
+      nightState.rings.forEach(ring => {
+        const alpha = Math.max(0, 1 - ring.r / ring.maxR);
+        ctx.strokeStyle = `rgba(167, 139, 250, ${alpha * 0.85})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // AI 2026 coarse bounding boxes
+      if (lens === 'ai26') {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.7)';
+        ctx.setLineDash([4, 3]);
+        nightState.ai26Boxes.forEach(b => {
+          ctx.strokeRect(b.x, b.y, b.s, b.s);
+        });
+        ctx.setLineDash([]);
+      }
+
+      // Targets
+      nightState.targets.forEach(t => {
+        if (t.found) return;
+        const dist = Math.hypot(t.x - pointer.x, t.y - pointer.y);
+        let alpha = t.revealAlpha;
+
+        if (lens === 'human' && dist < 85) alpha = Math.max(alpha, (85 - dist) / 85 * 0.75);
+        if (lens === 'ai31') alpha = 1.0;
+
+        if (alpha > 0.02) {
+          if (lens === 'ai31') {
+            // Thermal silhouette + vector line
+            const tg = ctx.createRadialGradient(t.x, t.y, 2, t.x, t.y, t.r + 16);
+            tg.addColorStop(0, 'rgba(34, 211, 238, 0.95)');
+            tg.addColorStop(0.5, 'rgba(8, 145, 178, 0.45)');
+            tg.addColorStop(1, 'rgba(8, 145, 178, 0)');
+            ctx.fillStyle = tg;
+            ctx.beginPath();
+            ctx.arc(t.x, t.y, t.r + 16, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.35)';
+            ctx.beginPath();
+            ctx.moveTo(pointer.x, pointer.y);
+            ctx.lineTo(t.x, t.y);
+            ctx.stroke();
+
+            ctx.fillStyle = '#CFFAFE';
+            ctx.font = '10px JetBrains Mono, monospace';
+            ctx.fillText(`${Math.round(dist)}px`, t.x + 18, t.y - 14);
+          } else {
+            ctx.fillStyle = `rgba(196, 181, 253, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      });
+
+      // Cursor reticle
+      ctx.strokeStyle = getActiveLens().color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(pointer.x, pointer.y, 10, 0, Math.PI * 2);
+      ctx.stroke();
+
+      document.getElementById('val-timer').textContent = nightState.timeLeft.toFixed(1) + 's';
+      document.getElementById('val-score').textContent = `${nightState.found}/3`;
+
+      if (nightState.found >= 3 || nightState.timeLeft <= 0) {
+        const pct = nightState.found >= 3
+          ? Math.min(100, Math.round(50 + (nightState.timeLeft / 20) * 50))
+          : Math.round((nightState.found / 3) * 45);
+        lastRecordedScorePct = pct;
+        stopRound();
+        showEndOverlay(
+          nightState.found >= 3 ? `All 3 targets found in ${(20 - nightState.timeLeft).toFixed(1)}s!` : `Found ${nightState.found}/3 targets`,
+          `Notice how sound and thermal fusion turn pitch darkness into clear space.`
+        );
+        renderComparison();
+      }
+    }
+
+    // =========================================================================
+    // CHALLENGE 3: FOLLOW THE TRAIL (Smell as Time)
+    // =========================================================================
+    function initTrail() {
+      trailState = {
+        target: { x: W * 0.78, y: H * 0.5, vx: 95, vy: 78, r: 16 },
+        trail: [],
+        sampleTimer: 0,
+        ai26Arrow: null,
+        ai26Hold: 0
+      };
+    }
+
+    function updateAndDrawTrail(rawDt) {
+      const lens = currentLensId;
+      const t = trailState.target;
+
+      // Move target along winding path
+      t.x += t.vx * rawDt;
+      t.y += t.vy * rawDt;
+      if (t.x < 40 || t.x > W - 40) t.vx *= -1;
+      if (t.y < 40 || t.y > H - 40) t.vy *= -1;
+
+      trailState.sampleTimer += rawDt;
+      if (trailState.sampleTimer >= 0.08) {
+        trailState.sampleTimer = 0;
+        trailState.trail.push({ x: t.x, y: t.y, age: 0 });
+      }
+
+      // Age & prune trail (6s memory)
+      for (let i = trailState.trail.length - 1; i >= 0; i--) {
+        trailState.trail[i].age += rawDt;
+        if (trailState.trail[i].age > 6.0) trailState.trail.splice(i, 1);
+      }
+
+      // AI 2026 discrete chemical sample when player stops moving
+      if (lens === 'ai26') {
+        if (!pointer.moving) {
+          trailState.ai26Hold += rawDt;
+          if (trailState.ai26Hold >= 0.45) {
+            trailState.ai26Hold = 0;
+            trailState.ai26Arrow = Math.atan2(t.y - pointer.y, t.x - pointer.x);
+            playTone(620, 0.05, 'sine', 0.04);
+          }
+        } else {
+          trailState.ai26Hold = 0;
+        }
+      }
+
+      // Draw background
+      ctx.fillStyle = lens === 'ai31' ? '#04121A' : '#0F172A';
+      ctx.fillRect(0, 0, W, H);
+
+      // AI 2031 continuous ML concentration heatmap + lead vector
+      if (lens === 'ai31') {
+        const grad = ctx.createRadialGradient(t.x, t.y, 12, t.x, t.y, Math.max(W, H) * 0.75);
+        grad.addColorStop(0, 'rgba(34, 211, 238, 0.55)');
+        grad.addColorStop(0.35, 'rgba(8, 145, 178, 0.22)');
+        grad.addColorStop(1, 'rgba(4, 18, 26, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Exact lead vector
+        ctx.strokeStyle = '#22D3EE';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pointer.x, pointer.y);
+        ctx.lineTo(t.x, t.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Draw trail dots per lens
+      trailState.trail.forEach(pt => {
+        const life = 1 - pt.age / 6.0;
+        if (lens === 'dog') {
+          // Luminous warm-to-cool pheromone trail
+          const hue = 25 + (1 - life) * 240;
+          ctx.fillStyle = `hsla(${hue}, 90%, 60%, ${life * 0.75})`;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 6 + life * 10, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (lens === 'human') {
+          const d = Math.hypot(pt.x - pointer.x, pt.y - pointer.y);
+          if (d < 95 && pt.age < 1.5) {
+            ctx.fillStyle = `rgba(148, 163, 184, ${(1 - pt.age / 1.5) * 0.35})`;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      });
+
+      // AI 2026 arrow hint
+      if (lens === 'ai26' && trailState.ai26Arrow !== null) {
+        ctx.save();
+        ctx.translate(pointer.x, pointer.y);
+        ctx.rotate(trailState.ai26Arrow);
+        ctx.strokeStyle = '#94A3B8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(16, 0);
+        ctx.lineTo(44, 0);
+        ctx.lineTo(36, -7);
+        ctx.moveTo(44, 0);
+        ctx.lineTo(36, 7);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const dist = Math.hypot(t.x - pointer.x, t.y - pointer.y);
+      // Draw target only when close (or always in AI 2031)
+      if (dist < 75 || lens === 'ai31') {
+        ctx.fillStyle = lens === 'ai31' ? '#22D3EE' : '#F59E0B';
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Player cursor
+      ctx.fillStyle = getActiveLens().color;
+      ctx.beginPath();
+      ctx.arc(pointer.x, pointer.y, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      document.getElementById('val-timer').textContent = elapsedReal.toFixed(1) + 's';
+      document.getElementById('val-score').textContent = lens === 'ai31' ? `${Math.max(5, Math.round(100 - dist / 6))}%` : `${Math.round(dist)}px`;
+
+      if (dist < t.r + 14) {
+        playTone(780, 0.14, 'sine', 0.14);
+        const pct = Math.max(20, Math.min(100, Math.round(100 - elapsedReal * 4.5)));
+        lastRecordedScorePct = pct;
+        stopRound();
+        showEndOverlay(
+          `Target caught in ${elapsedReal.toFixed(1)}s!`,
+          `In the ${getActiveLens().name} lens, scent became a map through time.`
+        );
+        renderComparison();
+      }
+    }
+
+    // =========================================================================
+    // SCOREBOARD COMPARISON
+    // =========================================================================
+    function showComparison() {
+      renderComparison();
+      document.getElementById('scoreboard-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function renderComparison() {
+      const list = LENS_CONFIG[currentChallenge];
+      const badge = document.getElementById('comparison-badge');
+      badge.textContent = displayMode === 'simple' ? 'Simple View' : 'Tech View';
+      badge.className = displayMode === 'simple'
+        ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-slate-700 border border-stone-200'
+        : 'px-2.5 py-1 rounded-full text-xs font-mono-tech font-semibold bg-slate-900 text-cyan-300';
+
+      const rows = list.map(l => {
+        const isCurrent = l.id === currentLensId;
+        const pct = (isCurrent && lastRecordedScorePct !== null) ? lastRecordedScorePct : l.scoreBench;
+        const labelRight = (isCurrent && lastRecordedScorePct !== null)
+          ? `Your Run: ${pct}%`
+          : (displayMode === 'simple' ? l.benchSimple : l.benchTech);
+
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs gap-2">
+              <span class="font-bold text-slate-900 flex items-center gap-1.5">
+                <span>${l.icon}</span>
+                <span>${l.name}</span>
+                ${isCurrent ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[9px] uppercase">Active</span>` : ''}
+              </span>
+              <span class="${displayMode === 'tech' ? 'font-mono-tech' : ''} text-slate-600 font-medium">${labelRight}</span>
+            </div>
+            <div class="w-full h-3.5 bg-stone-100 rounded-full overflow-hidden border border-stone-200/70">
+              <div class="score-bar-fill h-full rounded-full" style="width: ${pct}%; background-color: ${l.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('comparison-bars').innerHTML = rows;
+      document.getElementById('takeaway-text').textContent = TAKEAWAYS[currentChallenge][displayMode];
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      resizeCanvas();
+      renderLensButtons();
+      updateCaptionAndHud();
+      resetOverlayForStart();
+      renderIdleFrame();
+      renderComparison();
+    });
+  </script>
+</body>
+</html>

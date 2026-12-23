@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How Life & AI Experience Time, Senses, and Scale</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Newsreader (Editorial Serif), Inter (UI Sans), JetBrains Mono (Tech Units) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            paper: '#FAF9F6',
+            ink: '#0F172A',
+            muted: '#475569',
+            rule: '#E2E8F0',
+            accent: '#0EA5E9',
+            accentDark: '#0369A1',
+            aiViolet: '#7C3AED',
+            bioGreen: '#059669',
+            warmAmber: '#D97706',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #0F172A;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    /* Editorial hairline border style */
+    .editorial-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Smooth transitions for interactive bubbles & view toggles */
+    .bubble-item {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, opacity 0.22s ease;
+    }
+    .bubble-item:hover {
+      transform: scale(1.13);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+    }
+
+    /* Segmented toggle active styling */
+    .toggle-btn {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toggle-btn[data-active="true"] {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+    }
+    .toggle-btn[data-active="false"] {
+      color: #475569;
+    }
+    .toggle-btn[data-active="false"]:hover {
+      color: #0F172A;
+      background-color: #F1F5F9;
+    }
+
+    /* Subtle animated dashed border for AI marker */
+    @keyframes dashRotate {
+      to { stroke-dashoffset: -28; }
+    }
+    .ai-dash {
+      animation: dashRotate 4s linear infinite;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FAF9F6; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+
+    /* Tooltip styling */
+    #tooltip {
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-200 selection:text-slate-900">
+
+  <!-- Sticky Top Jump-Nav Bar -->
+  <nav class="sticky top-0 z-40 bg-[#FAF9F6]/92 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2 shrink-0 group">
+        <span class="w-2.5 h-2.5 rounded-full bg-slate-900 group-hover:bg-sky-600 transition-colors"></span>
+        <span class="font-serif font-bold text-slate-900 text-sm sm:text-base tracking-tight">Perception Atlas</span>
+      </a>
+
+      <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+        <a href="#chart-1" class="px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition-colors whitespace-nowrap">
+          1. Time & Senses
+        </a>
+        <a href="#chart-2" class="px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition-colors whitespace-nowrap">
+          2. 2027–2031 AI Trajectory
+        </a>
+        <a href="#chart-3" class="px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition-colors whitespace-nowrap">
+          3. Energy & Coordination
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Story Container -->
+  <main id="top" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-16 sm:space-y-20">
+
+    <!-- Editorial Hero Header -->
+    <header class="max-w-3xl">
+      <div class="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-sky-700 font-semibold mb-4">
+        <span class="w-6 h-px bg-sky-600"></span>
+        Visual Explainer · Late 2026
+      </div>
+      <h1 class="font-serif text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-tight text-slate-900 leading-[1.08]">
+        How Life & AI Experience Time, Senses, and Scale
+      </h1>
+      <p class="mt-5 text-lg sm:text-xl text-slate-600 leading-relaxed font-normal">
+        A fly watches a falling drop of water in slow motion. A turtle glides through the ocean as the world rushes past. Today’s AI doesn’t experience continuous time at all—it reads reality in snapshots. Explore three interactive charts comparing biological perception, where machine senses are heading next, and how teams of living beings and servers coordinate.
+      </p>
+      <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-slate-900"></span>
+          Every chart defaults to <strong class="text-slate-800">Simple View</strong> for easy storytelling
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-slate-300 border border-slate-500"></span>
+          Flip to <strong class="text-slate-800">Technical View</strong> for exact units & research notes
+        </span>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- CHART 1: THE BIOLOGICAL VS. MACHINE BASELINE (TIME & SENSES TODAY)     -->
+    <!-- ===================================================================== -->
+    <section id="chart-1" class="scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+        <div class="max-w-2xl">
+          <span class="text-xs font-mono uppercase tracking-wider text-sky-700 font-semibold">Chart 1 of 3</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+            The Biological vs. Machine Baseline
+          </h2>
+          <p id="c1-subtitle" class="mt-1.5 text-sm sm:text-base text-slate-600">
+            How fast different animals and AI experience a single second, and which senses they lean on most to survive.
+          </p>
+        </div>
+
+        <!-- Simple vs Technical Segmented Toggle -->
+        <div class="inline-flex p-1 rounded-full bg-slate-200/80 border border-slate-300/70 shrink-0 self-start md:self-auto" role="group" aria-label="Chart 1 View Mode">
+          <button onclick="setChartMode(1, 'simple')" id="c1-btn-simple" data-active="true" class="toggle-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">
+            Simple View
+          </button>
+          <button onclick="setChartMode(1, 'tech')" id="c1-btn-tech" data-active="false" class="toggle-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">
+            Technical View
+          </button>
+        </div>
+      </div>
+
+      <div class="editorial-card rounded-2xl overflow-hidden">
+        <!-- Sub-view Switcher (Bubble Grid vs Time Scale Strip) -->
+        <div class="px-5 sm:px-6 pt-4 pb-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+          <div class="inline-flex items-center gap-1 bg-white p-1 rounded-lg border border-slate-200">
+            <button onclick="setC1SubView('matrix')" id="c1-sub-matrix" class="px-3 py-1 rounded-md text-xs font-semibold bg-slate-900 text-white transition-colors">
+              Bubble Grid Matrix
+            </button>
+            <button onclick="setC1SubView('axis')" id="c1-sub-axis" class="px-3 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors">
+              Time Scale Axis
+            </button>
+          </div>
+          <!-- Color Speed Legend -->
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
+            <span class="font-medium text-slate-700" id="c1-legend-label">Speed of seeing the world:</span>
+            <span class="inline-flex items-center gap-1.5">
+              <span id="c1-leg-left" class="text-indigo-700 font-medium">Fast-Forward</span>
+              <span class="w-16 h-2 rounded-full inline-block" style="background: linear-gradient(90deg, #4F46E5, #0EA5E9, #059669, #F59E0B, #DC2626);"></span>
+              <span id="c1-leg-right" class="text-red-700 font-medium">Slow Motion</span>
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <span class="w-2.5 h-2.5 rounded-full border border-dashed border-violet-600 bg-violet-100 inline-block"></span>
+              <span class="text-violet-700 font-medium">AI (Snapshots)</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Chart 1 Body -->
+        <div class="p-5 sm:p-6">
+          <div id="c1-matrix-wrap" class="overflow-x-auto">
+            <div id="c1-matrix" class="min-w-[640px]"></div>
+          </div>
+          <div id="c1-axis-wrap" class="hidden overflow-x-auto">
+            <svg id="c1-axis-svg" class="w-full min-w-[660px] h-[390px] block" viewBox="0 0 760 390"></svg>
+          </div>
+        </div>
+
+        <!-- Editorial Takeaway Footer -->
+        <div id="c1-footnote" class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-100 text-xs text-slate-600 leading-relaxed">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- CHART 2: THE 2027–2031 MACHINE TRAJECTORY (WHERE AI IS HEADING)        -->
+    <!-- ===================================================================== -->
+    <section id="chart-2" class="scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+        <div class="max-w-2xl">
+          <span class="text-xs font-mono uppercase tracking-wider text-violet-700 font-semibold">Chart 2 of 3</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+            The 2027–2031 Machine Trajectory
+          </h2>
+          <p id="c2-subtitle" class="mt-1.5 text-sm sm:text-base text-slate-600">
+            Over the next five years, faster chips and smarter software will help AI catch up to—and surpass—animal senses across vision, hearing, smell, and touch.
+          </p>
+        </div>
+
+        <!-- Simple vs Technical Segmented Toggle -->
+        <div class="inline-flex p-1 rounded-full bg-slate-200/80 border border-slate-300/70 shrink-0 self-start md:self-auto" role="group" aria-label="Chart 2 View Mode">
+          <button onclick="setChartMode(2, 'simple')" id="c2-btn-simple" data-active="true" class="toggle-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">
+            Simple View
+          </button>
+          <button onclick="setChartMode(2, 'tech')" id="c2-btn-tech" data-active="false" class="toggle-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">
+            Technical View
+          </button>
+        </div>
+      </div>
+
+      <div class="editorial-card rounded-2xl overflow-hidden">
+        <!-- Legend Row -->
+        <div class="px-5 sm:px-6 pt-4 pb-3 border-b border-slate-100 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs bg-slate-50/70">
+          <span class="inline-flex items-center gap-2 font-medium text-slate-700">
+            <span class="w-3 h-3 rounded-full bg-slate-400 border-2 border-white shadow-sm"></span>
+            AI Today (Late 2026)
+          </span>
+          <span class="inline-flex items-center gap-2 font-medium text-slate-700">
+            <span class="w-3 h-3 rounded-full bg-sky-500 border-2 border-white shadow-sm"></span>
+            1–2 Years (2027–2028)
+          </span>
+          <span class="inline-flex items-center gap-2 font-medium text-slate-700">
+            <span class="w-3.5 h-3.5 rounded-full bg-violet-600 border-2 border-white shadow-sm"></span>
+            3–5 Years (2029–2031)
+          </span>
+          <span class="inline-flex items-center gap-2 text-slate-500 ml-auto">
+            <span class="w-4 h-px border-t-2 border-dashed border-slate-400 inline-block"></span>
+            Animal / Human Reference Markers
+          </span>
+        </div>
+
+        <!-- Dumbbell / Arrow Chart Area -->
+        <div class="p-5 sm:p-6 overflow-x-auto">
+          <div id="c2-chart" class="min-w-[660px]"></div>
+        </div>
+
+        <!-- Contextual Callout Box (Plain language in Simple View; Compute/Energy Assumptions in Technical View) -->
+        <div id="c2-callout" class="px-5 sm:px-6 py-4 bg-violet-50/60 border-t border-violet-100">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- CHART 3: COMPUTE, ENERGY & COORDINATION TRADE-OFFS                     -->
+    <!-- ===================================================================== -->
+    <section id="chart-3" class="scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+        <div class="max-w-2xl">
+          <span class="text-xs font-mono uppercase tracking-wider text-emerald-700 font-semibold">Chart 3 of 3</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+            Compute, Energy & Coordination Trade-offs
+          </h2>
+          <p id="c3-subtitle" class="mt-1.5 text-sm sm:text-base text-slate-600">
+            How much energy does it take to think—and how fast can a group of ants, humans, or AI helper bots work together?
+          </p>
+        </div>
+
+        <!-- Simple vs Technical Segmented Toggle -->
+        <div class="inline-flex p-1 rounded-full bg-slate-200/80 border border-slate-300/70 shrink-0 self-start md:self-auto" role="group" aria-label="Chart 3 View Mode">
+          <button onclick="setChartMode(3, 'simple')" id="c3-btn-simple" data-active="true" class="toggle-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">
+            Simple View
+          </button>
+          <button onclick="setChartMode(3, 'tech')" id="c3-btn-tech" data-active="false" class="toggle-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">
+            Technical View
+          </button>
+        </div>
+      </div>
+
+      <div class="editorial-card rounded-2xl overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <!-- Left: Interactive Quadrant / Log-Log Plot -->
+          <div class="lg:col-span-8 p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-slate-100 overflow-x-auto">
+            <svg id="c3-svg" class="w-full min-w-[580px] h-[440px] block" viewBox="0 0 680 440"></svg>
+          </div>
+
+          <!-- Right: Interactive Detail Card -->
+          <div id="c3-detail" class="lg:col-span-4 p-5 sm:p-6 bg-slate-50/60 flex flex-col justify-between">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Footer -->
+    <footer class="pt-8 pb-10 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-500">
+      <p class="font-serif italic text-sm text-slate-600">
+        "Each species lives inside its own sensory bubble—and for the first time, machines are learning to build bubbles of their own."
+      </p>
+      <p class="font-mono shrink-0">Hover or click any point · Toggle views anytime</p>
+    </footer>
+
+  </main>
+
+  <!-- Floating Tooltip -->
+  <div id="tooltip" class="fixed z-50 pointer-events-none opacity-0 bg-slate-900 text-white rounded-xl p-3.5 shadow-2xl max-w-xs text-xs leading-relaxed border border-slate-700/80"></div>
+
+  <script>
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const mode = { 1: 'simple', 2: 'simple', 3: 'simple' };
+    let c1SubView = 'matrix'; // 'matrix' | 'axis'
+    let c3SelectedId = 'cloud-agents';
+
+    // =========================================================================
+    // DATA: CHART 1 — 8 ENTITIES BASELINE
+    // =========================================================================
+    const c1Entities = [
+      {
+        id: 'turtle',
+        name: 'Leatherback Turtle',
+        icon: '🐢',
+        isAI: false,
+        cff: 17.5,
+        cffRange: [15, 20],
+        cffTech: '15–20 Hz',
+        speedSimple: 'Sees in Fast-Forward',
+        color: '#4F46E5',
+        vision: 3, hearing: 1, smell: 3, specialized: 5,
+        specSimple: 'Built-in Compass',
+        specTech: 'Magnetoreception',
+        takeawaySimple: 'The world rushes past them like a fast-forwarded movie; they glide slowly across entire oceans using Earth’s magnetic field.',
+        takeawayTech: 'Low visual CFF (~15–20 Hz) suited to slow pelagic navigation; relies heavily on geomagnetic inclination/intensity cues.'
+      },
+      {
+        id: 'shark',
+        name: 'Shark (Great White)',
+        icon: '🦈',
+        isAI: false,
+        cff: 35,
+        cffRange: [25, 45],
+        cffTech: '25–45 Hz',
+        speedSimple: 'Slower Than Us',
+        color: '#0284C7',
+        vision: 3, hearing: 3, smell: 5, specialized: 5,
+        specSimple: 'Electric Field Sense',
+        specTech: 'Electroreception',
+        takeawaySimple: 'Can smell a tiny drop in a huge ocean and feel faint electrical pulses from a hidden prey’s heartbeat.',
+        takeawayTech: 'Temp-dependent CFF (~25–45 Hz); ampullae of Lorenzini detect nanovolt bio-electric fields alongside keen olfaction.'
+      },
+      {
+        id: 'human',
+        name: 'Human',
+        icon: '🧑',
+        isAI: false,
+        cff: 60,
+        cffRange: [60, 60],
+        cffTech: '60 Hz (Baseline)',
+        speedSimple: 'Our Normal Speed',
+        color: '#059669',
+        vision: 5, hearing: 4, smell: 2, specialized: 4,
+        specSimple: 'Body Position Sense',
+        specTech: 'Proprioception',
+        takeawaySimple: 'Our baseline: movies and screens at 60 frames per second blend into smooth, continuous motion.',
+        takeawayTech: 'Reference baseline (~60 Hz visual CFF); high-acuity foveal trichromatic vision and balanced audiovisual integration.'
+      },
+      {
+        id: 'dog',
+        name: 'Dog',
+        icon: '🐕',
+        isAI: false,
+        cff: 75,
+        cffRange: [70, 80],
+        cffTech: '70–80 Hz',
+        speedSimple: 'Slightly Faster Than Us',
+        color: '#65A30D',
+        vision: 4, hearing: 5, smell: 5, specialized: 4,
+        specSimple: 'Scent History Map',
+        specTech: "Jacobson's Organ",
+        takeawaySimple: 'Older 60 Hz TVs look subtly flickery to dogs. Their nose lets them read lingering scents like a timeline of who walked by.',
+        takeawayTech: 'Visual CFF ~70–80 Hz; vomeronasal organ + massive olfactory bulb enable layered temporal chemical mapping.'
+      },
+      {
+        id: 'bat',
+        name: 'Bat (Echolocating)',
+        icon: '🦇',
+        isAI: false,
+        cff: 90,
+        cffRange: [80, 100],
+        cffTech: '80–100+ Hz (auditory µs)',
+        speedSimple: 'Fast Hearing / Sonar',
+        color: '#CA8A04',
+        vision: 2, hearing: 5, smell: 2, specialized: 5,
+        specSimple: '3D Sound Echo Map',
+        specTech: 'Echolocation / Sonar',
+        takeawaySimple: 'Instead of relying on eyes, bats shout ultrasonic chirps and listen to echoes to "see" a fluttering moth in pitch darkness.',
+        takeawayTech: 'Modest visual reliance; auditory temporal precision reaches microsecond (µs) resolution for real-time 3D echolocation.'
+      },
+      {
+        id: 'songbird',
+        name: 'Songbird (Pied Flycatcher)',
+        icon: '🐦',
+        isAI: false,
+        cff: 122.5,
+        cffRange: [100, 145],
+        cffTech: '100–145 Hz',
+        speedSimple: '2× Faster Than Us',
+        color: '#EA580C',
+        vision: 5, hearing: 5, smell: 1, specialized: 4,
+        specSimple: 'Built-in Compass',
+        specTech: 'Magnetoreception',
+        takeawaySimple: 'Fast eyes and ears help them catch darting insects mid-air and hear rapid melodies that blur together to us.',
+        takeawayTech: 'High visual CFF (100–145 Hz) paired with rapid auditory modulation detection and radical-pair magnetoreception.'
+      },
+      {
+        id: 'housefly',
+        name: 'Housefly',
+        icon: '🪰',
+        isAI: false,
+        cff: 250,
+        cffRange: [250, 250],
+        cffTech: '250 Hz',
+        speedSimple: 'Sees in Slow Motion (~4×)',
+        color: '#DC2626',
+        vision: 5, hearing: 1, smell: 3, specialized: 5,
+        specSimple: 'Air-Current Whiskers',
+        specTech: 'Air-pressure / Motion',
+        takeawaySimple: 'That’s why they dodge your hand! To a fly, a swatting flyswatter moves in dramatic slow motion.',
+        takeawayTech: '~250 Hz visual CFF (~4× human baseline); low spatial acuity compensated by ultra-fast mechanosensory haltere reflexes.'
+      },
+      {
+        id: 'ai',
+        name: 'Frontier AI Model',
+        icon: '✨',
+        isAI: true,
+        cff: null,
+        cffRange: null,
+        cffTech: 'Variable (Batch / Token)',
+        speedSimple: 'Sees in Snapshots',
+        color: '#7C3AED',
+        vision: 4, hearing: 3, smell: 0, specialized: 5,
+        specSimple: 'Reads Text & Data',
+        specTech: 'Tokenized Data Streams',
+        takeawaySimple: 'Today’s AI doesn’t live in a smooth river of time—it reads a picture, a sound clip, or a paragraph one batch of snapshots at a time.',
+        takeawayTech: 'Asynchronous, non-continuous perception. Vision & audio are tokenized into discrete frames/chunks inside a context window.'
+      }
+    ];
+
+    // =========================================================================
+    // DATA: CHART 2 — 2027–2031 MACHINE TRAJECTORY (0–100 capability scale)
+    // =========================================================================
+    const c2Modalities = [
+      {
+        id: 'vision',
+        name: 'Vision',
+        icon: '👁️',
+        now: 34, mid: 68, future: 92,
+        nowSimple: 'Snapshot cameras',
+        midSimple: 'Fast drone eyes',
+        futureSimple: 'Instant motion-tracking eyes',
+        nowTech: '30–120 fps standard RGB',
+        midTech: 'Edge event cameras (>1,000 Hz equiv.)',
+        futureTech: 'Sparse foveated vision (>fly-level motion)',
+        bottleneck: 'Real-time data bandwidth & 3D spatial world models',
+        refs: [{ label: 'Human (60 Hz)', pos: 42 }, { label: 'Fly (250 Hz)', pos: 84 }]
+      },
+      {
+        id: 'hearing',
+        name: 'Hearing',
+        icon: '👂',
+        now: 28, mid: 62, future: 88,
+        nowSimple: 'Wait-and-answer ears',
+        midSimple: 'Live conversation speed',
+        futureSimple: 'Real-time bat-like hearing',
+        nowTech: 'Tokenized audio (100–500 ms latency)',
+        midTech: '<50 ms streaming + ultrasonic fault sensing',
+        futureTech: 'Multi-source spatial echolocation & mapping',
+        bottleneck: 'Background noise separation in chaotic rooms',
+        refs: [{ label: 'Human', pos: 45 }, { label: 'Bat', pos: 86 }]
+      },
+      {
+        id: 'smell',
+        name: 'Smell / Chemical',
+        icon: '👃',
+        now: 18, mid: 46, future: 76,
+        nowSimple: 'Basic lab detectors',
+        midSimple: 'Smart leak & food sensors',
+        futureSimple: 'Electronic noses like a dog',
+        nowTech: 'Bulky mass spec / basic industrial e-noses',
+        midTech: 'Edge MOS/nano-material gas-sensor arrays',
+        futureTech: 'Miniaturized nose-on-a-chip (targeted ppb)',
+        bottleneck: 'Sensor drift, humidity interference & standardization',
+        refs: [{ label: 'Human', pos: 26 }, { label: 'Dog', pos: 82 }]
+      },
+      {
+        id: 'touch',
+        name: 'Touch & Balance',
+        icon: '✋',
+        now: 22, mid: 56, future: 82,
+        nowSimple: 'Clumsy sensors',
+        midSimple: 'Gentle gripping hands',
+        futureSimple: 'Delicate artificial skin',
+        nowTech: 'Rigid joint torque sensors; early skins',
+        midTech: 'High-density optical/piezo tactile skins',
+        futureTech: '>500 Hz sub-mm force & slip feedback',
+        bottleneck: 'Durability, wiring density & sim-to-real transfer',
+        refs: [{ label: 'Human Fine Touch', pos: 74 }]
+      },
+      {
+        id: 'exotic',
+        name: 'Exotic / Non-Human',
+        icon: '📡',
+        now: 38, mid: 70, future: 94,
+        nowSimple: 'Radar & heat maps',
+        midSimple: 'See-through-walls Wi-Fi sensing',
+        futureSimple: 'Multi-sense X-ray/heat fusion',
+        nowTech: 'Discrete LiDAR / radar / thermal cams',
+        midTech: 'Fused mmWave + Wi-Fi + thermal layers',
+        futureTech: 'Ambient EM, bio-electric (EMG) & vibration fusion',
+        bottleneck: 'Regulatory privacy limits & sensor BOM cost',
+        refs: [{ label: 'Shark EM', pos: 66 }]
+      }
+    ];
+
+    // =========================================================================
+    // DATA: CHART 3 — COMPUTE, ENERGY & COORDINATION TRADE-OFFS
+    // Log axes: X = Power in Watts (10^-3 to 10^7), Y = Coordination Latency in seconds (10^-5 to 10^6)
+    // =========================================================================
+    const c3Points = [
+      {
+        id: 'edge-ai',
+        name: 'Edge / Neuromorphic AI Sensor',
+        short: 'Edge AI Sensor',
+        icon: '⚡',
+        color: '#7C3AED',
+        watts: 0.05,       // ~50 mW
+        latencySec: 0.0002, // ~0.2 ms
+        quadSimple: 'Tiny & Instant',
+        powerSimple: 'Tiny battery (milliwatts)',
+        latSimple: 'Blink of an eye (instant)',
+        simpleDesc: 'A tiny chip right inside a camera or robotic fingertip reacts immediately—like a knee-jerk reflex—without asking a distant server.',
+        powerTech: '~10⁻³ – 1 W',
+        latTech: '~10⁻⁵ – 10⁻³ s (reflex loop)',
+        techDesc: 'Event-driven neuromorphic/edge ASICs running continuous, sparse local inference with zero network round-trip latency.'
+      },
+      {
+        id: 'ant-swarm',
+        name: 'Single Insect / Ant Swarm',
+        short: 'Ant Swarm',
+        icon: '🐜',
+        color: '#D97706',
+        watts: 0.005,      // ~5 mW individual scale
+        latencySec: 900,   // ~15 minutes trail formation
+        quadSimple: 'Tiny & Steady',
+        powerSimple: 'A crumb of food energy',
+        latSimple: 'Minutes to hours',
+        simpleDesc: 'Ants don’t hold meetings. They leave invisible scent trails on the ground so thousands of neighbors gradually coordinate the best path to food.',
+        powerTech: '~10⁻³ – 10⁻² W / ant',
+        latTech: '~10² – 10⁴ s (stigmergy)',
+        techDesc: 'Decentralized parallelism via stigmergy—indirect coordination through chemical pheromones in a shared physical environment.'
+      },
+      {
+        id: 'human-brain',
+        name: 'Human Brain (Individual)',
+        short: 'Human Brain',
+        icon: '🧠',
+        color: '#059669',
+        watts: 20,         // ~20 W ceiling
+        latencySec: 0.35,  // subconscious/conscious bridge ~0.2–0.5s
+        quadSimple: 'Tiny & Instant',
+        powerSimple: 'A dim lightbulb (~20 W)',
+        latSimple: 'Split second (reflexes & speech)',
+        simpleDesc: 'Your brain runs on about the same power as a dim lightbulb. Subconscious instincts react fast, while careful step-by-step thinking takes longer.',
+        powerTech: '~20 W cranial ceiling',
+        latTech: '~0.1 – 1 s (reflex to deliberate)',
+        techDesc: 'Extreme sparsity & local plasticity inside a fixed ~20 W envelope; subconscious System-1 priors often beat explicit CoT on real-world latency.'
+      },
+      {
+        id: 'human-team',
+        name: 'Human Team / Organization',
+        short: 'Human Team',
+        icon: '👥',
+        color: '#0EA5E9',
+        watts: 3500,       // dozens of people + laptops/office ~3.5 kW
+        latencySec: 28800, // ~8 hours / workday
+        quadSimple: 'Power-Hungry & Deliberate',
+        powerSimple: 'A whole office building',
+        latSimple: 'Hours to days (meetings)',
+        simpleDesc: 'Humans are amazing at handling fuzzy, changing goals—but we have to explain context through meetings, docs, and emails, which takes time.',
+        powerTech: '~10³ – 10⁴ W (combined)',
+        latTech: '~10⁴ – 10⁵ s (hours to days)',
+        techDesc: 'Low-bandwidth synchronization via language, SOPs, and meetings; slower throughput than agents, far higher robustness to ambiguity.'
+      },
+      {
+        id: 'cloud-agents',
+        name: 'Cloud AI Agentic Cluster',
+        short: 'AI Helper Bots',
+        icon: '🤖',
+        color: '#6366F1',
+        watts: 65000,      // ~65 kW
+        latencySec: 1.5,   // ~1.5 s fan-out/fan-in
+        quadSimple: 'Power-Hungry & Instant',
+        powerSimple: 'A neighborhood block',
+        latSimple: 'Seconds (parallel bots)',
+        simpleDesc: 'One manager AI can instantly send 50 helper bots to read, search, and check facts at the same time—then stitch their neat answers together in seconds.',
+        powerTech: '~10⁴ – 10⁵ W (GPU pods)',
+        latTech: '~10⁻¹ – 10¹ s (parallel fan-out)',
+        techDesc: 'Agentic delegation with scoped context boundaries, tool schemas & JSON handoffs; low-friction fan-in, though vulnerable to context rot.'
+      },
+      {
+        id: 'frontier-dc',
+        name: 'Frontier Data Center Cluster',
+        short: 'Frontier Server Farm',
+        icon: '🏭',
+        color: '#DC2626',
+        watts: 4000000,    // ~4 MW cluster
+        latencySec: 35,    // long CoT / deep reasoning batch ~35s
+        quadSimple: 'Power-Hungry & Deliberate',
+        powerSimple: 'A small town’s power',
+        latSimple: 'Seconds to minutes (waiting in line)',
+        simpleDesc: 'Computers do raw math millions of times faster than us—yet when thinking step-by-step, they still have to write one word after another in a single line.',
+        powerTech: '~10⁶ – 10⁷ W (MW-scale)',
+        latTech: '~10¹ – 10³ s (deep CoT / batch)',
+        techDesc: 'MoE + tensor/pipeline parallelism + KV-cache snapshots. Gate ops are fast, yet autoregressive CoT hits memory-bandwidth & serial token walls.'
+      }
+    ];
+
+    // =========================================================================
+    // TOOLTIP HELPERS
+    // =========================================================================
+    const tooltipEl = document.getElementById('tooltip');
+
+    function showTip(e, html) {
+      tooltipEl.innerHTML = html;
+      tooltipEl.style.opacity = '1';
+      moveTip(e);
+    }
+    function moveTip(e) {
+      const pad = 14;
+      const r = tooltipEl.getBoundingClientRect();
+      let x = e.clientX + pad;
+      let y = e.clientY + pad;
+      if (x + r.width > window.innerWidth - 10) x = e.clientX - r.width - pad;
+      if (y + r.height > window.innerHeight - 10) y = e.clientY - r.height - pad;
+      tooltipEl.style.left = `${x}px`;
+      tooltipEl.style.top = `${y}px`;
+    }
+    function hideTip() {
+      tooltipEl.style.opacity = '0';
+    }
+
+    // =========================================================================
+    // MODE TOGGLING
+    // =========================================================================
+    function setChartMode(chartNum, newMode) {
+      mode[chartNum] = newMode;
+      const simpleBtn = document.getElementById(`c${chartNum}-btn-simple`);
+      const techBtn = document.getElementById(`c${chartNum}-btn-tech`);
+      simpleBtn.setAttribute('data-active', newMode === 'simple');
+      techBtn.setAttribute('data-active', newMode === 'tech');
+
+      if (chartNum === 1) renderChart1();
+      if (chartNum === 2) renderChart2();
+      if (chartNum === 3) renderChart3();
+    }
+
+    function setC1SubView(view) {
+      c1SubView = view;
+      const mBtn = document.getElementById('c1-sub-matrix');
+      const aBtn = document.getElementById('c1-sub-axis');
+      const mWrap = document.getElementById('c1-matrix-wrap');
+      const aWrap = document.getElementById('c1-axis-wrap');
+
+      if (view === 'matrix') {
+        mWrap.classList.remove('hidden');
+        aWrap.classList.add('hidden');
+        mBtn.className = 'px-3 py-1 rounded-md text-xs font-semibold bg-slate-900 text-white transition-colors';
+        aBtn.className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors';
+      } else {
+        mWrap.classList.add('hidden');
+        aWrap.classList.remove('hidden');
+        aBtn.className = 'px-3 py-1 rounded-md text-xs font-semibold bg-slate-900 text-white transition-colors';
+        mBtn.className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors';
+      }
+      renderChart1Axis();
+    }
+
+    // =========================================================================
+    // RENDER CHART 1: BASELINE MATRIX & TIME SCALE AXIS
+    // =========================================================================
+    function renderChart1() {
+      const isTech = mode[1] === 'tech';
+      document.getElementById('c1-subtitle').textContent = isTech
+        ? 'Critical Flicker Fusion (CFF) rate in Hz on a logarithmic scale versus 1–5 sensory modality weighting.'
+        : 'How fast different animals and AI experience a single second, and which senses they lean on most to survive.';
+      document.getElementById('c1-legend-label').textContent = isTech ? 'CFF Rate (Hz):' : 'Speed of seeing the world:';
+      document.getElementById('c1-leg-left').textContent = isTech ? '15 Hz' : 'Fast-Forward';
+      document.getElementById('c1-leg-right').textContent = isTech ? '250 Hz' : 'Slow Motion';
+      document.getElementById('c1-footnote').innerHTML = isTech
+        ? '<strong class="text-slate-800">Technical Note:</strong> CFF measures visual flicker fusion in Hertz (Hz). Bats exhibit microsecond-level auditory resolution independent of visual CFF. Frontier AI models process inputs asynchronously via tokenized context windows rather than a continuous biological present.'
+        : '<strong class="text-slate-800">Simple Takeaway:</strong> Big circles mean an animal leans heavily on that sense. Notice how dogs and sharks rule the world of smell, bats "see" with sound, and today’s AI is great at text and pictures—but has no nose and doesn’t experience time as a smooth stream.';
+
+      renderChart1Matrix();
+      renderChart1Axis();
+    }
+
+    function renderChart1Matrix() {
+      const isTech = mode[1] === 'tech';
+      const sizes = [0, 18, 25, 33, 41, 49];
+      const container = document.getElementById('c1-matrix');
+
+      let html = `
+        <div class="grid grid-cols-12 items-center pb-2.5 mb-2 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <div class="col-span-4">${isTech ? 'Entity & CFF (Hz)' : 'Animal / AI & Time Speed'}</div>
+          <div class="col-span-2 text-center">Vision</div>
+          <div class="col-span-2 text-center">Hearing</div>
+          <div class="col-span-2 text-center">${isTech ? 'Olfaction / Chem' : 'Smell'}</div>
+          <div class="col-span-2 text-center">${isTech ? 'Specialized Modality' : 'Superpower Sense'}</div>
+        </div>
+      `;
+
+      const senses = ['vision', 'hearing', 'smell', 'specialized'];
+
+      c1Entities.forEach(e => {
+        const subText = isTech ? e.cffTech : e.speedSimple;
+        const tipHtml = `
+          <div class="font-semibold text-white text-sm mb-1">${e.icon} ${e.name}</div>
+          <div class="text-sky-300 font-mono text-[11px] mb-1.5">${subText}</div>
+          <p class="text-slate-300">${isTech ? e.takeawayTech : e.takeawaySimple}</p>
+        `;
+
+        if (e.isAI) {
+          html += `
+            <div class="flex items-center gap-3 my-3">
+              <div class="h-px flex-1 bg-slate-200"></div>
+              <span class="text-[10px] font-mono uppercase tracking-wider text-violet-700 bg-violet-50 border border-violet-200 px-2.5 py-0.5 rounded-full">
+                ${isTech ? 'Non-Continuous / Tokenized Processing' : 'A Different Kind of Time: Snapshots'}
+              </span>
+              <div class="h-px flex-1 bg-slate-200"></div>
+            </div>
+          `;
+        }
+
+        const cells = senses.map(k => {
+          const val = e[k];
+          const px = sizes[val];
+          const isSpec = k === 'specialized';
+          const specLabel = isTech ? e.specTech : e.specSimple;
+
+          if (val === 0) {
+            return `
+              <div class="col-span-2 flex flex-col items-center justify-center h-14">
+                <span class="w-4 h-0.5 rounded bg-slate-300"></span>
+                <span class="text-[10px] text-slate-400 mt-1">${isTech ? '0 / 5' : 'None'}</span>
+              </div>
+            `;
+          }
+
+          const styleStr = e.isAI
+            ? `width:${px}px; height:${px}px; border: 2px dashed ${e.color}; background: rgba(124,58,237,0.12); color:#5B21B6;`
+            : `width:${px}px; height:${px}px; background:${e.color}; color:#FFFFFF;`;
+
+          return `
+            <div class="col-span-2 flex flex-col items-center justify-center h-14">
+              <div class="bubble-item rounded-full flex items-center justify-center font-mono text-xs font-bold cursor-pointer"
+                   style="${styleStr}"
+                   onmouseenter='showTip(event, ${JSON.stringify(tipHtml)})'
+                   onmousemove="moveTip(event)" onmouseleave="hideTip()">
+                ${isTech ? val : (val >= 4 ? '●' : '')}
+              </div>
+              ${isSpec ? `<span class="text-[10px] text-slate-600 font-medium mt-1 text-center leading-tight">${specLabel}</span>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        html += `
+          <div class="grid grid-cols-12 items-center py-1.5 px-2 rounded-xl hover:bg-slate-50 transition-colors">
+            <div class="col-span-4 flex items-center gap-3 pr-2">
+              <span class="text-2xl shrink-0">${e.icon}</span>
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-slate-900 truncate">${e.name}</div>
+                <div class="text-xs font-medium ${isTech ? 'font-mono' : ''}" style="color:${e.color}">${subText}</div>
+              </div>
+            </div>
+            ${cells}
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderChart1Axis() {
+      const svg = document.getElementById('c1-axis-svg');
+      const isTech = mode[1] === 'tech';
+      const W = 760, H = 390;
+      const padL = 160, padR = 120, padT = 38, padB = 52;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+
+      const logMin = Math.log10(10), logMax = Math.log10(300);
+      const xScale = hz => padL + ((Math.log10(hz) - logMin) / (logMax - logMin)) * plotW;
+      const bio = c1Entities.filter(e => !e.isAI);
+      const ai = c1Entities.find(e => e.isAI);
+      const step = plotH / bio.length;
+
+      let s = '';
+
+      // Baseline Human line
+      const hx = xScale(60);
+      s += `<line x1="${hx}" y1="${padT}" x2="${hx}" y2="${H - padB}" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.65" />`;
+      s += `<text x="${hx}" y="${padT - 12}" text-anchor="middle" fill="#047857" font-size="10" font-weight="600">${isTech ? 'HUMAN 60 Hz BASELINE' : 'OUR NORMAL SPEED'}</text>`;
+
+      // Grid ticks
+      const ticks = isTech
+        ? [{ v: 15, l: '15 Hz' }, { v: 30, l: '30 Hz' }, { v: 60, l: '60 Hz' }, { v: 120, l: '120 Hz' }, { v: 250, l: '250 Hz' }]
+        : [{ v: 17, l: 'Fast-Forward' }, { v: 60, l: 'Human Pace' }, { v: 125, l: '2× Slower' }, { v: 250, l: '4× Slow Motion' }];
+
+      ticks.forEach(t => {
+        const tx = xScale(t.v);
+        s += `<line x1="${tx}" y1="${padT}" x2="${tx}" y2="${H - padB}" stroke="#E2E8F0" stroke-width="1" />`;
+        s += `<text x="${tx}" y="${H - padB + 20}" text-anchor="middle" fill="#64748B" font-size="11" font-family="${isTech ? 'JetBrains Mono, monospace' : 'Inter, sans-serif'}">${t.l}</text>`;
+      });
+
+      s += `<text x="${padL + plotW / 2}" y="${H - 12}" text-anchor="middle" fill="#334155" font-size="11" font-weight="600">${isTech ? 'Visual Temporal Resolution — CFF (Hz, Logarithmic Scale)' : 'How Fast They Sample Reality (Slow-to-Fast →)'}</text>`;
+
+      // AI Callout Lane
+      const aiX = W - padR + 18, aiW = padR - 28;
+      s += `<rect x="${aiX}" y="${padT}" width="${aiW}" height="${plotH}" rx="12" fill="#F5F3FF" stroke="#C4B5FD" stroke-dasharray="5 4" />`;
+      s += `<text x="${aiX + aiW / 2}" y="${padT + plotH / 2 - 22}" text-anchor="middle" font-size="24">${ai.icon}</text>`;
+      s += `<text x="${aiX + aiW / 2}" y="${padT + plotH / 2 + 4}" text-anchor="middle" fill="#5B21B6" font-size="11" font-weight="700">Frontier AI</text>`;
+      s += `<text x="${aiX + aiW / 2}" y="${padT + plotH / 2 + 20}" text-anchor="middle" fill="#7C3AED" font-size="9.5">${isTech ? 'Token / Batch' : 'Snapshots'}</text>`;
+
+      bio.forEach((e, i) => {
+        const y = padT + step * i + step / 2;
+        const x = xScale(e.cff);
+        const x1 = xScale(e.cffRange[0]);
+        const x2 = xScale(e.cffRange[1]);
+
+        s += `<line x1="${padL}" y1="${y}" x2="${padL + plotW}" y2="${y}" stroke="#F1F5F9" stroke-width="1" />`;
+        s += `<text x="${padL - 12}" y="${y + 4}" text-anchor="end" fill="#0F172A" font-size="12" font-weight="500">${e.icon} ${e.name}</text>`;
+        if (x2 > x1) {
+          s += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${e.color}" stroke-width="6" stroke-linecap="round" opacity="0.28" />`;
+        }
+        s += `<circle cx="${x}" cy="${y}" r="8" fill="${e.color}" stroke="#FFFFFF" stroke-width="2" />`;
+        s += `<text x="${x + 12}" y="${y + 3.5}" fill="${e.color}" font-size="10" font-weight="600" font-family="${isTech ? 'JetBrains Mono, monospace' : 'Inter, sans-serif'}">${isTech ? Math.round(e.cff) + ' Hz' : ''}</text>`;
+      });
+
+      svg.innerHTML = s;
+    }
+
+    // =========================================================================
+    // RENDER CHART 2: 2027–2031 MACHINE TRAJECTORY (DUMBBELL / ARROW CHART)
+    // =========================================================================
+    function renderChart2() {
+      const isTech = mode[2] === 'tech';
+      document.getElementById('c2-subtitle').textContent = isTech
+        ? 'Projected capability & latency shifts (2026–2031) against biological reference thresholds, constrained by compute & energy envelopes.'
+        : 'Over the next five years, faster chips and smarter software will help AI catch up to—and surpass—animal senses across vision, hearing, smell, and touch.';
+
+      const container = document.getElementById('c2-chart');
+      let html = '';
+
+      c2Modalities.forEach(m => {
+        const nowLbl = isTech ? m.nowTech : m.nowSimple;
+        const midLbl = isTech ? m.midTech : m.midSimple;
+        const futLbl = isTech ? m.futureTech : m.futureSimple;
+
+        const refHtml = m.refs.map(r => `
+          <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-slate-300 pointer-events-none" style="left:${r.pos}%">
+            <span class="absolute -top-5 left-1/2 -translate-x-1/2 text-[9px] font-mono uppercase tracking-wide text-slate-500 whitespace-nowrap bg-white/90 px-1 rounded">${r.label}</span>
+          </div>
+        `).join('');
+
+        html += `
+          <div class="py-5 border-b border-slate-100 last:border-b-0">
+            <div class="grid grid-cols-12 items-center gap-4">
+              <!-- Modality Title -->
+              <div class="col-span-3 flex items-center gap-2.5">
+                <span class="text-xl">${m.icon}</span>
+                <div>
+                  <div class="text-sm font-bold text-slate-900">${m.name}</div>
+                  ${isTech ? `<div class="text-[10px] text-rose-700 font-medium mt-0.5">Bottleneck: ${m.bottleneck}</div>` : ''}
+                </div>
+              </div>
+
+              <!-- Horizontal Dumbbell / Arrow Track -->
+              <div class="col-span-9 pt-4">
+                <div class="relative h-8 flex items-center">
+                  <!-- Full subtle background rail -->
+                  <div class="w-full h-2 rounded-full bg-slate-100"></div>
+                  <!-- Biological reference dashed lines -->
+                  ${refHtml}
+                  <!-- Connecting gradient bar from Today -> 2031 -->
+                  <div class="absolute h-2 rounded-full" style="left:${m.now}%; width:${m.future - m.now}%; background: linear-gradient(90deg, #94A3B8, #0EA5E9, #7C3AED);"></div>
+                  <!-- 2026 Node -->
+                  <div class="absolute w-4 h-4 rounded-full bg-slate-400 border-2 border-white shadow -translate-x-1/2" style="left:${m.now}%" title="Late 2026: ${nowLbl}"></div>
+                  <!-- 2027-2028 Node -->
+                  <div class="absolute w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow -translate-x-1/2" style="left:${m.mid}%" title="2027–2028: ${midLbl}"></div>
+                  <!-- 2029-2031 Node -->
+                  <div class="absolute w-5 h-5 rounded-full bg-violet-600 border-2 border-white shadow-md -translate-x-1/2 flex items-center justify-center text-[9px] text-white font-bold" style="left:${m.future}%" title="2029–2031: ${futLbl}">→</div>
+                </div>
+
+                <!-- Milestone Text Row -->
+                <div class="grid grid-cols-3 gap-2 mt-2.5 text-[11px]">
+                  <div class="text-slate-600"><span class="font-semibold text-slate-500">Now:</span> ${nowLbl}</div>
+                  <div class="text-sky-800"><span class="font-semibold text-sky-600">1–2 yrs:</span> ${midLbl}</div>
+                  <div class="text-violet-900 font-medium"><span class="font-semibold text-violet-700">3–5 yrs:</span> ${futLbl}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+
+      // Bottom Contextual Callout
+      const callout = document.getElementById('c2-callout');
+      if (isTech) {
+        callout.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-start gap-3">
+            <span class="px-2 py-0.5 rounded bg-violet-200/80 text-violet-900 font-mono text-[10px] font-bold uppercase shrink-0 mt-0.5">Compute & Energy Assumptions</span>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Assumes <strong>~10×–30× effective compute efficiency</strong> over 2027–2031 via <strong>Mixture-of-Experts (MoE) sparsity</strong>, <strong>FP4/INT4 quantization</strong>, and custom inference ASICs. Because grid and thermal ceilings constrain megawatt liquid-cooled cloud clusters, continuous high-frequency sensing shifts to milliwatt/watt <strong>edge & neuromorphic chips</strong>, leaving deep multi-step reasoning in the cloud.
+            </p>
+          </div>
+        `;
+      } else {
+        callout.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-start gap-3">
+            <span class="px-2 py-0.5 rounded bg-violet-200/80 text-violet-900 text-[10px] font-bold uppercase shrink-0 mt-0.5">Why This Happens</span>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Right now, AI has to send big questions to giant, power-hungry data centers. As computer chips get smaller and smarter software learns to ignore unnecessary details, <strong>everyday devices will sense the world instantly on tiny batteries</strong>—like giving a drone fly-like eyes or a robot hand delicate skin.
+            </p>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // RENDER CHART 3: COMPUTE, ENERGY & COORDINATION TRADE-OFFS
+    // =========================================================================
+    function renderChart3() {
+      const isTech = mode[3] === 'tech';
+      document.getElementById('c3-subtitle').textContent = isTech
+        ? 'Log-log comparison of power envelope (10⁻³ W to 10⁷ W) versus collective coordination latency (10⁻⁵ s to 10⁶ s).'
+        : 'How much energy does it take to think—and how fast can a group of ants, humans, or AI helper bots work together?';
+
+      const svg = document.getElementById('c3-svg');
+      const W = 680, H = 440;
+      const padL = 74, padR = 30, padT = 32, padB = 56;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+
+      // X: Power in Watts (10^-3 to 10^7)
+      const xMin = -3, xMax = 7;
+      const xScale = w => padL + ((Math.log10(w) - xMin) / (xMax - xMin)) * plotW;
+
+      // Y: Latency in Seconds (10^-5 bottom = fastest/instant, 10^6 top = slowest/days)
+      const yMin = -5, yMax = 6;
+      const yScale = sec => padT + plotH - ((Math.log10(sec) - yMin) / (yMax - yMin)) * plotH;
+
+      const midX = padL + plotW / 2;
+      const midY = padT + plotH / 2;
+
+      let s = '';
+
+      // Quadrant background tints
+      s += `<rect x="${padL}" y="${padT}" width="${plotW / 2}" height="${plotH / 2}" fill="#FEF3C7" opacity="0.28" />`;
+      s += `<rect x="${midX}" y="${padT}" width="${plotW / 2}" height="${plotH / 2}" fill="#E0F2FE" opacity="0.32" />`;
+      s += `<rect x="${padL}" y="${midY}" width="${plotW / 2}" height="${plotH / 2}" fill="#DCFCE7" opacity="0.34" />`;
+      s += `<rect x="${midX}" y="${midY}" width="${plotW / 2}" height="${plotH / 2}" fill="#EDE9FE" opacity="0.34" />`;
+
+      // Quadrant Labels
+      const qLabels = isTech
+        ? [
+            { x: padL + 10, y: padT + 18, t: 'Low Power · High Latency', a: 'start' },
+            { x: padL + plotW - 10, y: padT + 18, t: 'High Power · Serial/Batch', a: 'end' },
+            { x: padL + 10, y: padT + plotH - 10, t: 'Low Power · Real-Time', a: 'start' },
+            { x: padL + plotW - 10, y: padT + plotH - 10, t: 'High Power · Parallel Fan-Out', a: 'end' }
+          ]
+        : [
+            { x: padL + 10, y: padT + 18, t: 'Tiny & Steady', a: 'start' },
+            { x: padL + plotW - 10, y: padT + 18, t: 'Power-Hungry & Deliberate', a: 'end' },
+            { x: padL + 10, y: padT + plotH - 10, t: 'Tiny & Instant', a: 'start' },
+            { x: padL + plotW - 10, y: padT + plotH - 10, t: 'Power-Hungry & Instant', a: 'end' }
+          ];
+      qLabels.forEach(q => {
+        s += `<text x="${q.x}" y="${q.y}" text-anchor="${q.a}" fill="#475569" font-size="10" font-weight="600" opacity="0.85">${q.t}</text>`;
+      });
+
+      // Center divider lines
+      s += `<line x1="${midX}" y1="${padT}" x2="${midX}" y2="${padT + plotH}" stroke="#CBD5E1" stroke-dasharray="4 4" />`;
+      s += `<line x1="${padL}" y1="${midY}" x2="${padL + plotW}" y2="${midY}" stroke="#CBD5E1" stroke-dasharray="4 4" />`;
+
+      // Axis Ticks
+      const xTicks = isTech
+        ? [{ w: 1e-3, l: '10⁻³ W' }, { w: 1, l: '1 W' }, { w: 1e2, l: '100 W' }, { w: 1e4, l: '10 kW' }, { w: 1e6, l: '1 MW' }]
+        : [{ w: 1e-3, l: 'Tiny Battery' }, { w: 20, l: 'Lightbulb' }, { w: 1e4, l: 'Building' }, { w: 4e6, l: 'Small Town' }];
+      xTicks.forEach(t => {
+        const tx = xScale(t.w);
+        s += `<line x1="${tx}" y1="${padT + plotH}" x2="${tx}" y2="${padT + plotH + 5}" stroke="#94A3B8" />`;
+        s += `<text x="${tx}" y="${padT + plotH + 20}" text-anchor="middle" fill="#64748B" font-size="10" font-family="${isTech ? 'JetBrains Mono, monospace' : 'Inter, sans-serif'}">${t.l}</text>`;
+      });
+
+      const yTicks = isTech
+        ? [{ s: 1e-4, l: '10⁻⁴ s' }, { s: 1e-1, l: '100 ms' }, { s: 10, l: '10 s' }, { s: 3600, l: '1 hr' }, { s: 1e5, l: '1 day' }]
+        : [{ s: 1e-4, l: 'Instant' }, { s: 0.5, l: 'Split Sec' }, { s: 30, l: 'Seconds' }, { s: 36000, l: 'Hours/Days' }];
+      yTicks.forEach(t => {
+        const ty = yScale(t.s);
+        s += `<line x1="${padL - 5}" y1="${ty}" x2="${padL}" y2="${ty}" stroke="#94A3B8" />`;
+        s += `<text x="${padL - 10}" y="${ty + 3.5}" text-anchor="end" fill="#64748B" font-size="10" font-family="${isTech ? 'JetBrains Mono, monospace' : 'Inter, sans-serif'}">${t.l}</text>`;
+      });
+
+      // Axis Titles
+      s += `<text x="${padL + plotW / 2}" y="${H - 12}" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="600">${isTech ? 'Power Envelope (Watts, Log Scale)' : 'Energy Used (Tiny Battery → Whole City Power)'}</text>`;
+      s += `<text transform="translate(18, ${padT + plotH / 2}) rotate(-90)" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="600">${isTech ? 'Coordination Latency (Seconds, Log Scale)' : 'How Fast They Work Together (Instant → Days)'}</text>`;
+
+      // Plot points
+      c3Points.forEach(p => {
+        const cx = xScale(p.watts);
+        const cy = yScale(p.latencySec);
+        const isSel = p.id === c3SelectedId;
+
+        s += `<g style="cursor:pointer;" onclick="selectC3('${p.id}')">`;
+        if (isSel) {
+          s += `<circle cx="${cx}" cy="${cy}" r="22" fill="${p.color}" opacity="0.18" />`;
+        }
+        s += `<circle cx="${cx}" cy="${cy}" r="${isSel ? 13 : 10}" fill="${p.color}" stroke="#FFFFFF" stroke-width="2.5" />`;
+        s += `<text x="${cx}" y="${cy - 17}" text-anchor="middle" fill="#0F172A" font-size="10.5" font-weight="${isSel ? '700' : '600'}">${p.icon} ${p.short}</text>`;
+        s += `</g>`;
+      });
+
+      svg.innerHTML = s;
+      renderC3Detail();
+    }
+
+    function selectC3(id) {
+      c3SelectedId = id;
+      renderChart3();
+    }
+
+    function renderC3Detail() {
+      const p = c3Points.find(x => x.id === c3SelectedId);
+      const isTech = mode[3] === 'tech';
+      const panel = document.getElementById('c3-detail');
+
+      panel.innerHTML = `
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-white border border-slate-200 shadow-sm">${p.icon}</div>
+            <div>
+              <div class="text-[10px] font-mono uppercase tracking-wider font-semibold" style="color:${p.color}">${isTech ? 'Selected Architecture' : p.quadSimple}</div>
+              <h3 class="text-base font-bold text-slate-900 leading-tight">${p.name}</h3>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 mb-4">
+            <div class="bg-white border border-slate-200 rounded-xl p-3">
+              <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">${isTech ? 'Power Envelope' : 'Energy Used'}</div>
+              <div class="text-sm font-bold text-slate-900 mt-0.5 ${isTech ? 'font-mono' : ''}">${isTech ? p.powerTech : p.powerSimple}</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-3">
+              <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">${isTech ? 'Coordination Latency' : 'Speed Working Together'}</div>
+              <div class="text-sm font-bold text-slate-900 mt-0.5 ${isTech ? 'font-mono' : ''}">${isTech ? p.latTech : p.latSimple}</div>
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-700 leading-relaxed bg-white/80 border border-slate-200/80 rounded-xl p-3.5">
+            ${isTech ? p.techDesc : p.simpleDesc}
+          </p>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-200 text-[11px] text-slate-500">
+          Click any dot on the chart to compare ants, human brains, teams, and AI clusters.
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    window.onload = () => {
+      renderChart1();
+      renderChart2();
+      renderChart3();
+    };
+  </script>
+</body>
+</html>
