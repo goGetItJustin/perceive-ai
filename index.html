@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perception, Time &amp; Scale: The Atlas of Life &amp; AI</title>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-soft: #F4F2EC;
+      --ink: #1F2937;
+      --ink-muted: #57534E;
+      --ink-light: #78716C;
+      --accent: #B45309;
+      --accent-soft: #FEF3C7;
+      --accent-border: #F59E0B;
+      --line: #E5E2D9;
+      --line-strong: #D6D3C9;
+      --bio: #0F766E;
+      --bio-soft: #CCFBF1;
+      --ai: #4338CA;
+      --ai-soft: #E0E7FF;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 2px rgba(31, 41, 55, 0.04), 0 8px 24px -12px rgba(31, 41, 55, 0.08);
+      --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Global view visibility helpers */
+    body[data-view="simple"] .tech-only {
+      display: none !important;
+    }
+    body[data-view="tech"] .simple-only {
+      display: none !important;
+    }
+
+    /* Sticky Top Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 249, 246, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.7rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-decoration: none;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      transition: color 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+      background: var(--surface-soft);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    /* Segmented Global Toggle */
+    .view-toggle {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .toggle-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.32rem 0.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .toggle-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+    }
+
+    .toggle-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--ink);
+      color: #FAF9F6;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--ink);
+      transition: background 0.16s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .play-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.25rem 1.25rem 4rem;
+    }
+
+    /* Hero */
+    .hero {
+      max-width: 780px;
+      margin-bottom: 2.5rem;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.1rem, 4.2vw, 3.25rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0 0 1rem;
+      color: var(--ink);
+    }
+
+    .hero-sub {
+      font-size: 1.08rem;
+      color: var(--ink-muted);
+      margin: 0 0 1.25rem;
+      max-width: 68ch;
+    }
+
+    .intro-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.2rem;
+      font-size: 0.94rem;
+      color: var(--ink);
+      box-shadow: var(--shadow);
+    }
+
+    .intro-card strong {
+      color: var(--ink);
+    }
+
+    /* Section Styling */
+    section.atlas-section {
+      margin-top: 3.5rem;
+      scroll-margin-top: 84px;
+    }
+
+    .section-head {
+      margin-bottom: 1.15rem;
+    }
+
+    .section-kicker {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+
+    h2 {
+      font-family: var(--serif);
+      font-size: clamp(1.55rem, 2.6vw, 2.1rem);
+      line-height: 1.2;
+      margin: 0 0 0.45rem;
+      letter-spacing: -0.015em;
+    }
+
+    .section-sub {
+      color: var(--ink-muted);
+      font-size: 0.97rem;
+      margin: 0;
+      max-width: 72ch;
+    }
+
+    /* Card Shell */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.8rem 1.25rem;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--line);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .card-body {
+      padding: 1.35rem 1.25rem;
+      overflow-x: auto;
+    }
+
+    .card-foot {
+      padding: 0.95rem 1.25rem;
+      background: #FCFBF9;
+      border-top: 1px solid var(--line);
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .card-foot strong {
+      color: var(--ink);
+    }
+
+    /* Legend pills */
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .swatch-dashed {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      border: 2px dashed var(--ai);
+      background: var(--ai-soft);
+      display: inline-block;
+    }
+
+    /* Chart 1: Bubble Matrix */
+    .matrix {
+      min-width: 680px;
+    }
+
+    .matrix-head, .matrix-row {
+      display: grid;
+      grid-template-columns: 2.3fr 1fr 1fr 1fr 1.35fr;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .matrix-head {
+      padding: 0 0.5rem 0.65rem;
+      border-bottom: 1px solid var(--line-strong);
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-light);
+    }
+
+    .matrix-head div:not(:first-child) {
+      text-align: center;
+    }
+
+    .matrix-row {
+      padding: 0.55rem 0.5rem;
+      border-bottom: 1px solid #F1EFEA;
+      border-radius: 8px;
+      transition: background 0.14s ease;
+    }
+
+    .matrix-row:last-child {
+      border-bottom: none;
+    }
+
+    .matrix-row:hover {
+      background: #FAF9F6;
+    }
+
+    .entity-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+
+    .entity-icon {
+      font-size: 1.35rem;
+      width: 30px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .entity-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .entity-meta {
+      font-size: 0.76rem;
+      color: var(--ink-light);
+      line-height: 1.3;
+    }
+
+    .bubble-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+    }
+
+    .bubble {
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      border: none;
+    }
+
+    .bubble:hover {
+      transform: scale(1.14);
+      box-shadow: 0 6px 14px rgba(31, 41, 55, 0.18);
+    }
+
+    .bubble-zero {
+      width: 18px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--line-strong);
+      margin-bottom: 3px;
+    }
+
+    .spec-caption {
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      margin-top: 3px;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .matrix-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0.65rem 0;
+      padding: 0 0.5rem;
+    }
+
+    .matrix-divider span.line {
+      height: 1px;
+      flex: 1;
+      background: var(--line-strong);
+    }
+
+    .matrix-divider span.label {
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ai);
+      background: var(--ai-soft);
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    /* Chart 2: Scenarios */
+    .scenario-list {
+      min-width: 650px;
+    }
+
+    .scenario-row {
+      display: grid;
+      grid-template-columns: 205px 1fr;
+      gap: 1rem;
+      align-items: center;
+      padding: 1rem 0;
+      border-bottom: 1px solid #F1EFEA;
+    }
+
+    .scenario-row:last-child {
+      border-bottom: none;
+    }
+
+    .scenario-name {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+    }
+
+    .scenario-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .scenario-limit {
+      font-size: 0.74rem;
+      color: var(--ink-light);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .track-wrap {
+      position: relative;
+      height: 28px;
+      display: flex;
+      align-items: center;
+    }
+
+    .track-bg {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #ECEAE4;
+    }
+
+    .track-fill {
+      position: absolute;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #9CA3AF 0%, #B45309 55%, #4338CA 100%);
+    }
+
+    .track-dot {
+      position: absolute;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+    }
+
+    .scenario-labels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 0.45rem;
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    .stage-tag {
+      font-weight: 700;
+      display: block;
+      margin-bottom: 1px;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Chart 3: Power vs Conceptual Map */
+    .c3-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+      gap: 0;
+    }
+
+    .c3-plot {
+      padding: 1.15rem;
+      border-right: 1px solid var(--line);
+      overflow-x: auto;
+    }
+
+    .c3-detail {
+      padding: 1.25rem;
+      background: #FCFBF9;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .detail-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+    }
+
+    .detail-label {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-light);
+    }
+
+    .detail-value {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 0.15rem;
+    }
+
+    /* Atlas Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.atlas-table {
+      width: 100%;
+      min-width: 740px;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    table.atlas-table thead th {
+      text-align: left;
+      padding: 0.75rem 0.95rem;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--line-strong);
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-light);
+    }
+
+    table.atlas-table tbody td {
+      padding: 0.75rem 0.95rem;
+      border-bottom: 1px solid #F1EFEA;
+      vertical-align: middle;
+    }
+
+    table.atlas-table tbody tr:hover {
+      background: #FAF9F6;
+    }
+
+    table.atlas-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num-cell {
+      text-align: center !important;
+      font-family: var(--mono);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .game-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.34rem 0.68rem;
+      border-radius: 6px;
+      background: var(--ink);
+      color: #FAF9F6;
+      text-decoration: none;
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .game-link:hover {
+      background: var(--accent);
+    }
+
+    /* Tooltip */
+    .tooltip {
+      position: fixed;
+      z-index: 999;
+      max-width: 290px;
+      background: #1F2937;
+      color: #FAF9F6;
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.79rem;
+      line-height: 1.45;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.26);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    .tooltip strong {
+      color: #FDE68A;
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 4rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--line-strong);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-note {
+      max-width: 68ch;
+      margin: 0;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .c3-grid {
+        grid-template-columns: 1fr;
+      }
+      .c3-plot {
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        padding: 0.6rem 0.9rem;
+      }
+      .nav-links {
+        order: 3;
+        width: 100%;
+        padding-top: 0.25rem;
+        border-top: 1px solid var(--line);
+      }
+      .container {
+        padding: 1.5rem 0.9rem 3rem;
+      }
+      .card-body {
+        padding: 1rem 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body data-view="simple">
+
+  <!-- STICKY GLOBAL HEADER WITH PAGE-LEVEL TOGGLE -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Perception Atlas</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Section navigation">
+        <a href="#baseline">Baseline</a>
+        <a href="#scenarios">2027–2031 Scenarios</a>
+        <a href="#power-scale">Power &amp; Scale</a>
+        <a href="#atlas-table">Atlas Table</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="view-toggle" role="group" aria-label="Global reading mode">
+          <button type="button" class="toggle-btn" id="btn-view-simple" aria-pressed="true">Simple View</button>
+          <button type="button" class="toggle-btn" id="btn-view-tech" aria-pressed="false">Technical View</button>
+        </div>
+        <a href="perceive-game.html" class="play-btn" aria-label="Play the Perceive interactive game">
+          Play Perceive &rarr;
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="eyebrow">
+        <span class="simple-only">Interactive Explainer · Life, Senses &amp; AI</span>
+        <span class="tech-only">Comparative Reference · Temporal Resolution, Scenarios &amp; Power</span>
+      </div>
+
+      <h1>
+        <span class="simple-only">How Animals and AI Catch Fast Signals—and Why It Matters</span>
+        <span class="tech-only">Sensory Temporal Resolution, Machine Sensing Scenarios &amp; Operating Power</span>
+      </h1>
+
+      <p class="hero-sub">
+        <span class="simple-only">
+          Think of comparing a standard 60 Hz phone screen to a 240 Hz gaming monitor: different eyes, ears, noses, and camera chips update on very different schedules. Here’s how living creatures and AI systems stack up—without pretending every sense fits on one stopwatch.
+        </span>
+        <span class="tech-only">
+          Engineered sensing pipelines can exceed biological baselines on isolated metrics—such as flicker thresholds, acoustic timing, or narrow chemical detection—while general perception depends on sensor physics, processing architecture, task definition, and operating conditions. This atlas separates visual temporal resolution, speculative deployment scenarios, and operating power envelopes.
+        </span>
+      </p>
+
+      <div class="intro-card">
+        <span class="simple-only">
+          <strong>Heads up before you scroll:</strong> Flicker tests only measure how fast an eye can spot rapid flashes—not how fast an animal <em>feels</em> a second pass ("slow motion" is just a helpful analogy). And AI isn’t one thing: some tools wait for your prompt, some stream live audio, and event cameras react to brightness changes as they happen.
+        </span>
+        <span class="tech-only">
+          <strong>Methodological safeguards:</strong> Visual Critical Flicker Fusion (CFF, in Hz) is a threshold measurement under specified lighting and stimulus conditions, not a universal perceptual frame rate or direct index of subjective time. Non-visual sensory timings (e.g., bat echo-delay discrimination) and machine pipeline cadences are annotated separately rather than conflated on a single axis.
+        </span>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- CHART 1: TEMPORAL & SENSORY BASELINE                             -->
+    <!-- ================================================================ -->
+    <section id="baseline" class="atlas-section">
+      <div class="section-head">
+        <div class="section-kicker">Chart 1 of 3</div>
+        <h2>
+          <span class="simple-only">Who Catches Rapid Flashes—and Which Senses They Lean On</span>
+          <span class="tech-only">Visual Temporal Resolution (CFF) &amp; Qualitative Sensory Ratings</span>
+        </h2>
+        <p class="section-sub">
+          <span class="simple-only">
+            Bubble size shows how heavily each creature or AI setup leans on a sense (bigger = bigger role in daily life). Colors reflect visual flash-tracking speed—from lower (indigo) to higher (amber/red). Hover or tap any bubble for details.
+          </span>
+          <span class="tech-only">
+            Circle area encodes qualitative editorial ratings (1–5, unstandardized across species/modalities). Color maps approximate visual CFF (Hz) where applicable; bat visual CFF is omitted from the Hz scale and annotated separately for auditory timing.
+          </span>
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-bar">
+          <div class="legend">
+            <span class="legend-item">
+              <span class="swatch" style="background:#4338CA;"></span>
+              <span class="simple-only">Lower flash rate</span>
+              <span class="tech-only">Lower visual CFF</span>
+            </span>
+            <span class="legend-item">
+              <span class="swatch" style="background:#0F766E;"></span>
+              <span class="simple-only">Mid (~60 Hz ref)</span>
+              <span class="tech-only">Mid (~60 Hz ref)</span>
+            </span>
+            <span class="legend-item">
+              <span class="swatch" style="background:#B45309;"></span>
+              <span class="simple-only">Higher flash rate</span>
+              <span class="tech-only">Higher visual CFF</span>
+            </span>
+            <span class="legend-item">
+              <span class="swatch-dashed"></span>
+              <span class="simple-only">Depends on the AI setup</span>
+              <span class="tech-only">Model/pipeline-dependent cadence</span>
+            </span>
+          </div>
+          <span class="simple-only"><strong>Tip:</strong> Hover any bubble for a plain-English note</span>
+          <span class="tech-only"><strong>Units:</strong> Visual CFF (Hz) · Ratings 1–5 (editorial)</span>
+        </div>
+
+        <div class="card-body">
+          <div id="chart1-container" class="matrix" aria-live="polite"></div>
+        </div>
+
+        <div class="card-foot">
+          <span class="simple-only">
+            <strong>Quick note on bats &amp; AI:</strong> A bat’s superpower is hearing echoes in the dark, not spotting rapid light flashes—so we don’t stick it on the light-flash scale. Same goes for AI: a chatbot waiting for your message behaves totally differently from a live audio app or a motion-triggered event camera.
+          </span>
+          <span class="tech-only">
+            <strong>Footnotes &amp; caveats:</strong> (1) Human ~60 Hz is an illustrative marker; reported thresholds span ~50–100 Hz depending on stimulus size, luminance, and task (behavioral vs. electroretinogram). (2) Pied flycatcher studies report peak CFF up to ~146 Hz under bright test conditions. (3) Shark values are species-dependent (published flicker studies include bonnethead, scalloped hammerhead, and blacknose sharks—not directly Great White). (4) Bat echolocation experiments demonstrate microsecond-scale echo-delay discrimination, a separate metric from visual CFF. (5) The 1–5 scores are qualitative editorial ratings rather than uniform physiological measurements.
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- CHART 2: 2027–2031 MACHINE SENSING SCENARIOS                     -->
+    <!-- ================================================================ -->
+    <section id="scenarios" class="atlas-section">
+      <div class="section-head">
+        <div class="section-kicker">Chart 2 of 3</div>
+        <h2>
+          <span class="simple-only">What Might Change Next: 2027–2031 Scenarios</span>
+          <span class="tech-only">Illustrative Machine Sensing Scenarios (2027–2031)</span>
+        </h2>
+        <p class="section-sub">
+          <span class="simple-only">
+            These aren’t guaranteed predictions. Some headline-grabbing tech—like event cameras and Wi-Fi motion research—already exists in labs today. The real question over the next few years is what could become cheap, tough, and reliable enough for everyday gear.
+          </span>
+          <span class="tech-only">
+            Conditional scenarios distinguishing already-demonstrated research capabilities, engineering affordability/reliability targets, and speculative deployment outcomes. No quantitative forecasting model or formal uncertainty intervals are implied.
+          </span>
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-bar">
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:#9CA3AF;"></span> Already Demoed / Exists (2026)</span>
+            <span class="legend-item"><span class="swatch" style="background:#B45309;"></span> Affordable Edge Target (2027–2028)</span>
+            <span class="legend-item"><span class="swatch" style="background:#4338CA;"></span> Speculative Scenario (2029–2031)</span>
+          </div>
+          <span class="simple-only">Illustrative roadmap (not a promise)</span>
+          <span class="tech-only">Maturity spectrum (qualitative bands)</span>
+        </div>
+
+        <div class="card-body">
+          <div id="chart2-container" class="scenario-list" aria-live="polite"></div>
+        </div>
+
+        <div class="card-foot">
+          <span class="simple-only">
+            <strong>Why it’s never a straight line:</strong> Lab demos look magical in quiet rooms, but real life adds rain, crowded rooms, dead batteries, and privacy rules. Turning a cool demo into an affordable gadget people trust usually takes longer than the headline suggests.
+          </span>
+          <span class="tech-only">
+            <strong>Differentiating invention from deployment:</strong> Event-based cameras (asynchronous brightness-change sensing) and through-wall RF sensing (e.g., 2013 demonstrations, 2018 RF-based pose estimation) already exist. Near-term milestones represent unit cost, packaging, drift calibration, privacy compliance, and robustness—not first existence.
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- CHART 3: OPERATING POWER VS CONCEPTUAL RESPONSE MAP              -->
+    <!-- ================================================================ -->
+    <section id="power-scale" class="atlas-section">
+      <div class="section-head">
+        <div class="section-kicker">Chart 3 of 3</div>
+        <h2>
+          <span class="simple-only">Power Draw vs. Response Time: A Big-Picture Map</span>
+          <span class="tech-only">Operating Power (W) vs. Conceptual Latency / Coordination Map</span>
+        </h2>
+        <p class="section-sub">
+          <span class="simple-only">
+            Operating power is how much electricity something pulls <em>while it’s running</em>—not total battery size. A brain sips power like a dim lightbulb, while a whole server cluster pulls enough for a neighborhood. Click any dot to see what kind of "speed" we’re actually talking about.
+          </span>
+          <span class="tech-only">
+            Conceptual log-log map illustrating operating power (Watts, W) against approximate response or coordination windows. System boundaries are explicitly unequal: hardware trigger response, organismal reaction, colony foraging, team workflows, and cluster infrastructure represent distinct levels of organization.
+          </span>
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-bar">
+          <span>
+            <span class="simple-only"><strong>Conceptual map:</strong> Compare how things scale—don’t treat dots as apples-to-apples races.</span>
+            <span class="tech-only"><strong>Caveat:</strong> Operating power (W) ≠ energy per task (J). Latency cannot uniquely imply serial vs. parallel execution.</span>
+          </span>
+          <span class="simple-only">Click any dot to inspect &rarr;</span>
+          <span class="tech-only">Log₁₀(W) × Log₁₀(s)</span>
+        </div>
+
+        <div class="c3-grid">
+          <div class="c3-plot">
+            <svg id="chart3-svg" viewBox="0 0 660 400" width="100%" style="min-width:520px; display:block;" role="img" aria-label="Operating Power versus Conceptual Response Map"></svg>
+          </div>
+          <div class="c3-detail" id="chart3-detail"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- ATLAS COMPARISON TABLE                                           -->
+    <!-- ================================================================ -->
+    <section id="atlas-table" class="atlas-section">
+      <div class="section-head">
+        <div class="section-kicker">Reference Table</div>
+        <h2>
+          <span class="simple-only">Side-by-Side Atlas Table (Jump Straight Into the Game)</span>
+          <span class="tech-only">Entity Summary Matrix &amp; Simulation Links</span>
+        </h2>
+        <p class="section-sub">
+          <span class="simple-only">
+            Compare all eight entries at a glance, then hit <strong>Try in Game &rarr;</strong> to jump into the interactive demo with that lens ready to go.
+          </span>
+          <span class="tech-only">
+            Summary of visual CFF / pipeline cadence alongside qualitative 1–5 editorial sensory ratings. Deep links pass <code>?lens=...</code> directly to <code>perceive-game.html</code>.
+          </span>
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table class="atlas-table">
+            <thead>
+              <tr>
+                <th>Entity</th>
+                <th>
+                  <span class="simple-only">Update Speed / Setup</span>
+                  <span class="tech-only">Visual CFF / Cadence</span>
+                </th>
+                <th style="text-align:center;">Vis</th>
+                <th style="text-align:center;">Hear</th>
+                <th style="text-align:center;">Chem</th>
+                <th>
+                  <span class="simple-only">Standout Sense</span>
+                  <span class="tech-only">Specialized Modality (Editorial)</span>
+                </th>
+                <th style="text-align:right;">Simulation</th>
+              </tr>
+            </thead>
+            <tbody id="atlas-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <p class="footer-note">
+        <span class="simple-only">
+          <strong>Bottom line:</strong> There’s no single scoreboard for "best perception." Every animal and machine trades off speed, power, and accuracy to handle the problems it actually faces.
+        </span>
+        <span class="tech-only">
+          <strong>Synthesis:</strong> Comparative statements are valid only when tied to a defined metric, stimulus condition, sensor boundary, and task. All 1–5 ratings are qualitative editorial judgments; scenario bands (2027–2031) are illustrative and conditional.
+        </span>
+      </p>
+      <a href="perceive-game.html" class="play-btn">Play Perceive &rarr;</a>
+    </footer>
+
+  </main>
+
+  <div id="tooltip" class="tooltip" role="tooltip"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var currentView = "simple";
+      var selectedPowerId = "agent-fanout";
+
+      // Chart 1 & Table Dataset (8 entities)
+      var ENTITIES = [
+        {
+          id: "turtle",
+          name: "Leatherback Turtle",
+          icon: "🐢",
+          isAI: false,
+          color: "#4338CA",
+          cffSimple: "Lower flash rate (analogy: life in fast-forward)",
+          cffTech: "~15–20 Hz visual CFF (unverified/illustrative)",
+          vision: 3, hearing: 1, smell: 3, specialized: 5,
+          specSimple: "Magnetic compass",
+          specTech: "Magnetoreception (editorial rating)",
+          noteSimple: "Built for long, calm ocean trips rather than dodging fast things on land. Uses Earth’s magnetic field like a built-in GPS.",
+          noteTech: "Placeholder visual CFF; actual thresholds vary by species, irradiance, and ERG vs. behavioral method. No universal subjective-time claim implied.",
+          gameLens: "turtle"
+        },
+        {
+          id: "shark",
+          name: "Shark (species-dependent)",
+          icon: "🦈",
+          isAI: false,
+          color: "#0369A1",
+          cffSimple: "Moderate-low flash rate",
+          cffTech: "~25–45 Hz (species-dependent; not Great White-verified)",
+          vision: 3, hearing: 3, smell: 5, specialized: 5,
+          specSimple: "Electric-field sense",
+          specTech: "Electroreception (editorial rating)",
+          noteSimple: "Can pick up faint chemical traces in water and tiny electric signals from nearby movement—like having a close-range radar.",
+          noteTech: "Published flicker studies test species such as bonnethead, scalloped hammerhead, and blacknose sharks; thresholds vary strongly with light and species.",
+          gameLens: "human"
+        },
+        {
+          id: "human",
+          name: "Human",
+          icon: "🧑",
+          isAI: false,
+          color: "#0F766E",
+          cffSimple: "Our baseline (~60 Hz phone screen ref)",
+          cffTech: "~50–100 Hz (stimulus & luminance dependent; ~60 Hz ref)",
+          vision: 5, hearing: 4, smell: 2, specialized: 4,
+          specSimple: "Body-position sense",
+          specTech: "Proprioception (editorial rating)",
+          noteSimple: "Standard 60 Hz screens usually look smooth to us—though bright peripheral lights or fast games still reveal flicker.",
+          noteTech: "60 Hz is an illustrative reference marker, not a fixed human limit. Foveal flicker perception depends heavily on field size, contrast, and brightness.",
+          gameLens: "human"
+        },
+        {
+          id: "dog",
+          name: "Dog",
+          icon: "🐕",
+          isAI: false,
+          color: "#4D7C0F",
+          cffSimple: "Slightly faster flash tracking than us",
+          cffTech: "~70–80 Hz visual CFF (context-dependent)",
+          vision: 4, hearing: 5, smell: 5, specialized: 4,
+          specSimple: "Layered scent clues",
+          specTech: "Vomeronasal / olfaction (editorial rating)",
+          noteSimple: "Older screens can flicker slightly to dogs, while their noses read lingering scent trails left behind on the sidewalk.",
+          noteTech: "Qualitative editorial ratings only. Olfactory tracking relies on chemical plume persistence rather than temporal flicker frequency.",
+          gameLens: "dog"
+        },
+        {
+          id: "bat",
+          name: "Bat (Echolocating)",
+          icon: "🦇",
+          isAI: false,
+          color: "#7C3AED",
+          cffSimple: "Not on the light-flash scale (uses sound!)",
+          cffTech: "Visual CFF not established here · See footnote",
+          vision: 2, hearing: 5, smell: 2, specialized: 5,
+          specSimple: "Echo-ranging (sonar)",
+          specTech: "Echolocation (µs echo-delay timing*)",
+          noteSimple: "Relies on bouncing ultrasonic clicks off objects to map a dark room—like using audio pings instead of a flashlight.",
+          noteTech: "Omitted from visual CFF Hz comparison to avoid mixing modalities. *Experimental echo-delay discrimination can reach microsecond precision in studied species.",
+          gameLens: "bat"
+        },
+        {
+          id: "songbird",
+          name: "Pied Flycatcher (Songbird)",
+          icon: "🐦",
+          isAI: false,
+          color: "#C2410C",
+          cffSimple: "High flash rate (closer to a 144 Hz monitor)",
+          cffTech: "Up to ~146 Hz (mean ~138.2 ± 6.5 Hz in test conditions)",
+          vision: 5, hearing: 5, smell: 1, specialized: 4,
+          specSimple: "Magnetic compass",
+          specTech: "Magnetoreception (editorial rating)",
+          noteSimple: "Fast eyes help birds zip through branches and snatch flying insects mid-air without losing track of the background.",
+          noteTech: "Published pied flycatcher data report high visual CFF under bright lab stimuli; behavioral and ERG readings can differ.",
+          gameLens: "fly"
+        },
+        {
+          id: "housefly",
+          name: "Housefly",
+          icon: "🪰",
+          isAI: false,
+          color: "#B45309",
+          cffSimple: "Very high flash rate (~240 Hz gaming monitor)",
+          cffTech: "~250 Hz visual CFF (illustrative)",
+          vision: 5, hearing: 1, smell: 3, specialized: 5,
+          specSimple: "Air-current sensors",
+          specTech: "Mechanosensory halteres (editorial rating)",
+          noteSimple: "Spots rapid motion super quickly—which is why a swatting hand seems to trigger an instant getaway (analogous to slow-mo).",
+          noteTech: "High CFF supports rapid visual motion cues alongside mechanosensory feedback. Does not establish how a fly subjectively experiences duration.",
+          gameLens: "fly"
+        },
+        {
+          id: "ai",
+          name: "AI System (Model-Dependent)",
+          icon: "✨",
+          isAI: true,
+          color: "#4338CA",
+          cffSimple: "Depends on setup (prompt, stream, or event cam)",
+          cffTech: "Pipeline-dependent (turn-based / streaming / event-based)",
+          vision: 4, hearing: 3, smell: 0, specialized: 5,
+          specSimple: "Text, audio & data streams",
+          specTech: "Multimodal / event streams (editorial)",
+          noteSimple: "There’s no single AI clock. A chatbot waits for your message, a voice assistant streams live audio, and an event camera reacts to brightness changes instantly.",
+          noteTech: "Avoids conflating tokenization with subjective time. Architectures span turn-based multimodal LLMs, streaming audio models, frame-based vision, and asynchronous event cameras.",
+          gameLens: "ai_frame"
+        }
+      ];
+
+      // Chart 2: Illustrative 2027–2031 Scenarios
+      var SCENARIOS = [
+        {
+          icon: "👁️",
+          name: "Vision (Event / Frame)",
+          nowPos: 36, midPos: 64, futPos: 86,
+          nowSimple: "Normal cameras + event cameras already exist",
+          midSimple: "Could show up in cheaper drones & robots",
+          futSimple: "Might blend fast motion chips with smart vision",
+          nowTech: "RGB frame pipelines; asynchronous event cameras demoed",
+          midTech: "Target: lower-cost edge event-cam + model integration",
+          futTech: "Speculative: task-specific edge fusion (unvalidated)",
+          limitSimple: "Still struggles with glare, fog & data volume",
+          limitTech: "Constraint: bandwidth, calibration & world-model reliability"
+        },
+        {
+          icon: "👂",
+          name: "Hearing (Audio / Ultrasonic)",
+          nowPos: 32, midPos: 58, futPos: 80,
+          nowSimple: "Live voice apps + ultrasonic lab sensors",
+          midSimple: "Could spot machine faults & react faster",
+          futSimple: "Might track multiple sounds in messy rooms",
+          nowTech: "Streaming audio models; lab ultrasonic fault demos",
+          midTech: "Target: low-latency (<50 ms) edge acoustic pipelines",
+          futTech: "Speculative: robust multi-source spatial separation",
+          limitSimple: "Background chatter and echoes trip it up",
+          limitTech: "Constraint: reverberation, SNR & overlapping sources"
+        },
+        {
+          icon: "👃",
+          name: "Smell / Chemical (E-Nose)",
+          nowPos: 18, midPos: 42, futPos: 68,
+          nowSimple: "Lab analyzers + simple gas alarms",
+          midSimple: "Could flag food spoilage or leaks cheaply",
+          futSimple: "Might detect broader mixes of odors",
+          nowTech: "Lab MS/GC; narrow industrial gas-sensor arrays",
+          midTech: "Target: ML-calibrated edge MOS/nano-material arrays",
+          futTech: "Speculative: compact broad-spectrum chemical sensing",
+          limitSimple: "Humidity and wear throw readings off",
+          limitTech: "Constraint: sensor drift, cross-sensitivity & calibration"
+        },
+        {
+          icon: "✋",
+          name: "Touch & Haptics",
+          nowPos: 24, midPos: 54, futPos: 76,
+          nowSimple: "Grip force sensors + early robot skins",
+          midSimple: "Could make robot hands gentler & tougher",
+          futSimple: "Might handle delicate, slippery objects",
+          nowTech: "Joint torque sensors; optical/piezo skin prototypes",
+          midTech: "Target: durable high-density tactile fingertip arrays",
+          futTech: "Speculative: reliable sim-to-real fine manipulation",
+          limitSimple: "Skins wear out fast and have lots of wiring",
+          limitTech: "Constraint: wear durability, wiring density & contact noise"
+        },
+        {
+          icon: "📡",
+          name: "Non-Human (RF / Thermal)",
+          nowPos: 40, midPos: 62, futPos: 82,
+          nowSimple: "Thermal cams + Wi-Fi sensing demos exist",
+          midSimple: "Could bundle radar & heat into cheap kits",
+          futSimple: "Might fuse radio, heat & vibration smoothly",
+          nowTech: "Through-wall RF demos (2013/2018); thermal & LiDAR",
+          midTech: "Target: affordable multi-modal edge sensing modules",
+          futTech: "Speculative: standardized cross-modal ambient sensing",
+          limitSimple: "Big privacy questions & wall interference",
+          limitTech: "Constraint: regulatory privacy, multipath noise & BOM cost"
+        }
+      ];
+
+      // Chart 3: Operating Power (W) vs Conceptual Response/Coordination Map
+      var POWER_POINTS = [
+        {
+          id: "edge-sensor",
+          icon: "⚡",
+          short: "Edge Sensor",
+          name: "Edge Event Sensor",
+          color: "#4338CA",
+          watts: 0.05,
+          sec: 0.0005,
+          powerSimple: "Tiny draw (milliwatts — less than an LED)",
+          powerTech: "~10⁻³ – 1 W (sensor module boundary)",
+          latSimple: "Sub-millisecond trigger (pixel-level reflex)",
+          latTech: "~10⁻⁴ – 10⁻³ s (hardware event trigger)",
+          descSimple: "Reacts the instant brightness shifts on a single pixel—like a camera tripwire. That’s raw trigger speed, not full “thinking” or teamwork.",
+          descTech: "Sensor-level response latency only. Excludes host compute, network hops, and task verification. Power excludes upstream infrastructure."
+        },
+        {
+          id: "human-brain",
+          icon: "🧠",
+          short: "Human Brain",
+          name: "Human Brain (Single)",
+          color: "#0F766E",
+          watts: 20,
+          sec: 0.3,
+          powerSimple: "About 20 W (a dim lightbulb)",
+          powerTech: "~20 W nominal metabolic envelope",
+          latSimple: "Split second (decision / reaction)",
+          latTech: "~0.1 – 1 s (stimulus-to-action decision)",
+          descSimple: "Amazingly efficient for one person deciding what to do next—though it’s a single brain, not a whole group coordinating.",
+          descTech: "Individual organism boundary (CNS operating power only; excludes whole-body metabolic load and social communication overhead)."
+        },
+        {
+          id: "animal-nav",
+          icon: "🐕",
+          short: "Animal Nav",
+          name: "Dog / Animal Navigation",
+          color: "#4D7C0F",
+          watts: 35,
+          sec: 4,
+          powerSimple: "Low-to-moderate body power while moving",
+          powerTech: "~10¹ – 10² W (illustrative active animal)",
+          latSimple: "Seconds (sniffing, adjusting course)",
+          latTech: "~10⁰ – 10¹ s (sensorimotor loop while tracking)",
+          descSimple: "Includes moving around, scanning scents or echoes, and updating direction on the fly in messy real-world terrain.",
+          descTech: "Embodied sensorimotor boundary: combines neural processing with locomotion while sampling intermittent environmental cues."
+        },
+        {
+          id: "ant-colony",
+          icon: "🐜",
+          short: "Ant Colony",
+          name: "Ant Colony (Foraging)",
+          color: "#B45309",
+          watts: 0.015,
+          sec: 900,
+          powerSimple: "Tiny per ant (scales with colony size)",
+          powerTech: "mW-scale per insect (colony total varies)",
+          latSimple: "Minutes to hours (scent-trail teamwork)",
+          latTech: "~10² – 10⁴ s (stigmergic recruitment window)",
+          descSimple: "No group chat needed. Ants leave scent trails so thousands of teammates gradually coordinate the best path to food.",
+          descTech: "Colony-level stigmergic coordination via chemical trails. Not directly comparable to single-sensor trigger latency."
+        },
+        {
+          id: "human-team",
+          icon: "👥",
+          short: "Human Team",
+          name: "Human Team (Workflow)",
+          color: "#0369A1",
+          watts: 3500,
+          sec: 28800,
+          powerSimple: "Office laptops, lights & gear (~few kW)",
+          powerTech: "~10³ – 10⁴ W (illustrative team + devices)",
+          latSimple: "Hours to days (chats, reviews, handoffs)",
+          latTech: "~10⁴ – 10⁵ s (multi-person task cycle)",
+          descSimple: "Slower because humans align through messages, meetings, and judgment calls—great when goals are fuzzy or keep changing.",
+          descTech: "Organizational task-completion window including communication, review, and scheduling; power boundary is facility/device estimate."
+        },
+        {
+          id: "agent-fanout",
+          icon: "🤖",
+          short: "Sub-Agent Fan-Out",
+          name: "Agentic Sub-Agent Fan-Out",
+          color: "#6D28D9",
+          watts: 35000,
+          sec: 3,
+          powerSimple: "Shared chunk of server rack power",
+          powerTech: "~10⁴ – 10⁵ W (shared GPU pod allocation)",
+          latSimple: "Seconds (splitting tasks across helpers)",
+          latTech: "~10⁰ – 10¹ s (orchestrated API/tool cycle)",
+          descSimple: "Like spinning up a dozen helper bots to check parts of a project at once—fast handoffs, though errors can still snowball.",
+          descTech: "Software orchestration boundary spanning queue wait, tool calls, and aggregation. Latency alone does not prove execution parallelism."
+        },
+        {
+          id: "server-cluster",
+          icon: "🏭",
+          short: "Cloud Cluster",
+          name: "Cloud Server Cluster",
+          color: "#991B1B",
+          watts: 1000000,
+          sec: 45,
+          powerSimple: "Huge draw (hundreds of kW to MW)",
+          powerTech: "~10⁴ – 10⁶ W+ (config, cooling & util-dependent)",
+          latSimple: "Tens of seconds (big batch / reasoning jobs)",
+          latTech: "~10¹ – 10³ s (long inference / batch window)",
+          descSimple: "Massive electricity draw while running—like powering a small neighborhood—to crunch huge models or long multi-step tasks.",
+          descTech: "Infrastructure boundary (accelerators, hosts, networking, cooling). Operating power (W) must not be confused with energy per completed task (J)."
+        }
+      ];
+
+      // Tooltip helpers
+      var tooltip = document.getElementById("tooltip");
+      function showTip(evt, html) {
+        tooltip.innerHTML = html;
+        tooltip.style.opacity = "1";
+        moveTip(evt);
+      }
+      function moveTip(evt) {
+        var pad = 14;
+        var rect = tooltip.getBoundingClientRect();
+        var x = evt.clientX + pad;
+        var y = evt.clientY + pad;
+        if (x + rect.width > window.innerWidth - 10) x = evt.clientX - rect.width - pad;
+        if (y + rect.height > window.innerHeight - 10) y = evt.clientY - rect.height - pad;
+        tooltip.style.left = Math.max(8, x) + "px";
+        tooltip.style.top = Math.max(8, y) + "px";
+      }
+      function hideTip() {
+        tooltip.style.opacity = "0";
+      }
+
+      // Render Chart 1: Bubble Matrix
+      function renderChart1() {
+        var isTech = currentView === "tech";
+        var container = document.getElementById("chart1-container");
+        var sizes = [0, 18, 25, 33, 41, 49];
+
+        var html = '<div class="matrix-head">' +
+          '<div>' + (isTech ? "Entity &amp; Visual CFF / Cadence" : "Entity &amp; Update Speed") + '</div>' +
+          '<div>Vision</div>' +
+          '<div>Hearing</div>' +
+          '<div>' + (isTech ? "Chemical / Olfaction" : "Smell / Chem") + '</div>' +
+          '<div>' + (isTech ? "Specialized (Editorial)" : "Standout Sense") + '</div>' +
+          '</div>';
+
+        ENTITIES.forEach(function (e) {
+          if (e.isAI) {
+            html += '<div class="matrix-divider">' +
+              '<span class="line"></span>' +
+              '<span class="label">' + (isTech ? "Pipeline-dependent input &amp; cadence" : "AI: depends on the setup") + '</span>' +
+              '<span class="line"></span>' +
+              '</div>';
+          }
+
+          var meta = isTech ? e.cffTech : e.cffSimple;
+          var note = isTech ? e.noteTech : e.noteSimple;
+          var specLabel = isTech ? e.specTech : e.specSimple;
+
+          function makeBubble(val, label) {
+            if (val === 0) {
+              return '<div class="bubble-cell"><span class="bubble-zero" aria-hidden="true"></span><span class="spec-caption">' + (isTech ? "0 (editorial)" : "None") + '</span></div>';
+            }
+            var px = sizes[val];
+            var style = e.isAI
+              ? "width:" + px + "px;height:" + px + "px;border:2px dashed " + e.color + ";background:#E0E7FF;color:#312E81;"
+              : "width:" + px + "px;height:" + px + "px;background:" + e.color + ";color:#FFFFFF;";
+            var tip = "<strong>" + e.icon + " " + e.name + " · " + label + " (" + val + "/5)</strong><br>" + note;
+            return '<div class="bubble-cell">' +
+              '<button type="button" class="bubble" style="' + style + '" data-tip="' + escapeAttr(tip) + '" aria-label="' + escapeAttr(e.name + " " + label + " rating " + val + " out of 5") + '">' + val + '</button>' +
+              (label === "Specialized" ? '<span class="spec-caption">' + specLabel + '</span>' : '') +
+              '</div>';
+          }
+
+          html += '<div class="matrix-row">' +
+            '<div class="entity-cell">' +
+              '<span class="entity-icon" aria-hidden="true">' + e.icon + '</span>' +
+              '<div>' +
+                '<div class="entity-name">' + e.name + '</div>' +
+                '<div class="entity-meta" style="color:' + e.color + ';">' + meta + '</div>' +
+              '</div>' +
+            '</div>' +
+            makeBubble(e.vision, "Vision") +
+            makeBubble(e.hearing, "Hearing") +
+            makeBubble(e.smell, "Chemical/Smell") +
+            makeBubble(e.specialized, "Specialized") +
+            '</div>';
+        });
+
+        container.innerHTML = html;
+
+        // Bind tooltip listeners
+        container.querySelectorAll(".bubble").forEach(function (btn) {
+          btn.addEventListener("mouseenter", function (evt) { showTip(evt, btn.getAttribute("data-tip")); });
+          btn.addEventListener("mousemove", moveTip);
+          btn.addEventListener("mouseleave", hideTip);
+          btn.addEventListener("focus", function (evt) {
+            var r = btn.getBoundingClientRect();
+            showTip({ clientX: r.left + r.width / 2, clientY: r.top }, btn.getAttribute("data-tip"));
+          });
+          btn.addEventListener("blur", hideTip);
+        });
+      }
+
+      // Render Chart 2: Illustrative 2027–2031 Scenarios
+      function renderChart2() {
+        var isTech = currentView === "tech";
+        var container = document.getElementById("chart2-container");
+
+        container.innerHTML = SCENARIOS.map(function (s) {
+          var nowTxt = isTech ? s.nowTech : s.nowSimple;
+          var midTxt = isTech ? s.midTech : s.midSimple;
+          var futTxt = isTech ? s.futTech : s.futSimple;
+          var limTxt = isTech ? s.limitTech : s.limitSimple;
+
+          return '<div class="scenario-row">' +
+            '<div class="scenario-name">' +
+              '<span style="font-size:1.3rem;line-height:1.2;" aria-hidden="true">' + s.icon + '</span>' +
+              '<div>' +
+                '<div class="scenario-title">' + s.name + '</div>' +
+                '<div class="scenario-limit">' + limTxt + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="track-wrap">' +
+                '<div class="track-bg"></div>' +
+                '<div class="track-fill" style="left:' + s.nowPos + '%;width:' + (s.futPos - s.nowPos) + '%;"></div>' +
+                '<span class="track-dot" style="left:' + s.nowPos + '%;width:14px;height:14px;background:#9CA3AF;" title="Already Demoed: ' + escapeAttr(nowTxt) + '"></span>' +
+                '<span class="track-dot" style="left:' + s.midPos + '%;width:14px;height:14px;background:#B45309;" title="Edge Target 2027–28: ' + escapeAttr(midTxt) + '"></span>' +
+                '<span class="track-dot" style="left:' + s.futPos + '%;width:16px;height:16px;background:#4338CA;" title="Speculative 2029–31: ' + escapeAttr(futTxt) + '"></span>' +
+              '</div>' +
+              '<div class="scenario-labels">' +
+                '<div><span class="stage-tag" style="color:#57534E;">Exists / Demo</span>' + nowTxt + '</div>' +
+                '<div><span class="stage-tag" style="color:#B45309;">2027–2028 Target</span>' + midTxt + '</div>' +
+                '<div><span class="stage-tag" style="color:#4338CA;">2029–2031 Maybe</span>' + futTxt + '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+      }
+
+      // Render Chart 3: Operating Power vs Conceptual Response Map (SVG)
+      function renderChart3() {
+        var isTech = currentView === "tech";
+        var svg = document.getElementById("chart3-svg");
+        var W = 660, H = 400;
+        var padL = 78, padR = 26, padT = 26, padB = 56;
+        var plotW = W - padL - padR;
+        var plotH = H - padT - padB;
+
+        function xScale(watts) {
+          return padL + ((Math.log10(watts) - (-3)) / 10) * plotW;
+        }
+        function yScale(sec) {
+          return padT + plotH - ((Math.log10(sec) - (-4.5)) / 10.5) * plotH;
+        }
+
+        var parts = [];
+        parts.push('<rect x="' + padL + '" y="' + padT + '" width="' + plotW + '" height="' + plotH + '" rx="8" fill="#FAF9F6" stroke="#E5E2D9" />');
+
+        // X gridlines (Operating Power in Watts)
+        var xTicks = [
+          { v: 1e-3, l: isTech ? "10⁻³ W" : "Tiny (mW)" },
+          { v: 1,    l: isTech ? "1 W"    : "1 W" },
+          { v: 1e2,  l: isTech ? "100 W"  : "100 W" },
+          { v: 1e4,  l: isTech ? "10 kW"  : "10 kW" },
+          { v: 1e6,  l: isTech ? "1 MW"   : "1 MW+" }
+        ];
+        xTicks.forEach(function (t) {
+          var tx = xScale(t.v);
+          parts.push('<line x1="' + tx + '" y1="' + padT + '" x2="' + tx + '" y2="' + (padT + plotH) + '" stroke="#E5E2D9" stroke-dasharray="3 3" />');
+          parts.push('<text x="' + tx + '" y="' + (padT + plotH + 19) + '" text-anchor="middle" fill="#78716C" font-size="10.5" font-family="' + (isTech ? "ui-monospace, monospace" : "sans-serif") + '">' + t.l + '</text>');
+        });
+
+        // Y gridlines (Conceptual Window)
+        var yTicks = [
+          { v: 1e-3, l: isTech ? "1 ms"   : "Instant" },
+          { v: 0.3,  l: isTech ? "300 ms" : "Split sec" },
+          { v: 10,   l: isTech ? "10 s"   : "Seconds" },
+          { v: 1800, l: isTech ? "30 min" : "Minutes" },
+          { v: 86400,l: isTech ? "1 day"  : "Hours/day" }
+        ];
+        yTicks.forEach(function (t) {
+          var ty = yScale(t.v);
+          parts.push('<line x1="' + padL + '" y1="' + ty + '" x2="' + (padL + plotW) + '" y2="' + ty + '" stroke="#E5E2D9" stroke-dasharray="3 3" />');
+          parts.push('<text x="' + (padL - 10) + '" y="' + (ty + 4) + '" text-anchor="end" fill="#78716C" font-size="10.5" font-family="' + (isTech ? "ui-monospace, monospace" : "sans-serif") + '">' + t.l + '</text>');
+        });
+
+        // Axis labels
+        parts.push('<text x="' + (padL + plotW / 2) + '" y="' + (H - 12) + '" text-anchor="middle" fill="#1F2937" font-size="11.5" font-weight="600">' + (isTech ? "Operating Power (Watts, Log Scale)" : "Operating Power While Running (Low → Huge)") + '</text>');
+        parts.push('<text transform="translate(18,' + (padT + plotH / 2) + ') rotate(-90)" text-anchor="middle" fill="#1F2937" font-size="11.5" font-weight="600">' + (isTech ? "Illustrative Window (Log Seconds)" : "Response / Coordination Window") + '</text>');
+
+        // Points
+        POWER_POINTS.forEach(function (p) {
+          var cx = xScale(p.watts);
+          var cy = yScale(p.sec);
+          var isSel = p.id === selectedPowerId;
+          var labelOffsetY = (p.id === "animal-nav") ? 23 : -15;
+
+          parts.push('<g class="c3-node" data-id="' + p.id + '" style="cursor:pointer;">');
+          if (isSel) {
+            parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="20" fill="' + p.color + '" opacity="0.18" />');
+          }
+          parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + (isSel ? 11 : 8.5) + '" fill="' + p.color + '" stroke="#FFFFFF" stroke-width="2.5" />');
+          parts.push('<text x="' + cx + '" y="' + (cy + labelOffsetY) + '" text-anchor="middle" fill="#1F2937" font-size="10.5" font-weight="' + (isSel ? "700" : "600") + '">' + p.icon + ' ' + p.short + '</text>');
+          parts.push('</g>');
+        });
+
+        svg.innerHTML = parts.join("");
+
+        svg.querySelectorAll(".c3-node").forEach(function (g) {
+          g.addEventListener("click", function () {
+            selectedPowerId = g.getAttribute("data-id");
+            renderChart3();
+          });
+        });
+
+        renderChart3Detail();
+      }
+
+      function renderChart3Detail() {
+        var isTech = currentView === "tech";
+        var p = POWER_POINTS.find(function (item) { return item.id === selectedPowerId; }) || POWER_POINTS[0];
+
+        document.getElementById("chart3-detail").innerHTML =
+          '<div>' +
+            '<div style="display:flex;align-items:center;gap:0.7rem;margin-bottom:0.9rem;">' +
+              '<span style="font-size:1.75rem;">' + p.icon + '</span>' +
+              '<div>' +
+                '<div class="detail-label" style="color:' + p.color + ';">' + (isTech ? "Conceptual Boundary" : "Selected Example") + '</div>' +
+                '<div style="font-family:var(--serif);font-size:1.18rem;font-weight:700;line-height:1.2;">' + p.name + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:grid;gap:0.6rem;margin-bottom:0.85rem;">' +
+              '<div class="detail-box">' +
+                '<div class="detail-label">' + (isTech ? "Operating Power (System Draw)" : "Power Draw While Running") + '</div>' +
+                '<div class="detail-value">' + (isTech ? p.powerTech : p.powerSimple) + '</div>' +
+              '</div>' +
+              '<div class="detail-box">' +
+                '<div class="detail-label">' + (isTech ? "Latency / Window Type" : "What Kind of Speed Is This?") + '</div>' +
+                '<div class="detail-value">' + (isTech ? p.latTech : p.latSimple) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<p style="margin:0;font-size:0.89rem;color:#44403C;line-height:1.55;">' + (isTech ? p.descTech : p.descSimple) + '</p>' +
+          '</div>' +
+          '<div style="font-size:0.76rem;color:#78716C;border-top:1px solid #E5E2D9;padding-top:0.75rem;">' +
+            (isTech
+              ? "Click any marker to inspect its system boundary. Different rows measure different tasks and cannot be swapped directly."
+              : "Tap any dot on the map to compare power draw and what " + "“speed” actually means for that setup.") +
+          '</div>';
+      }
+
+      // Render Atlas Comparison Table
+      function renderAtlasTable() {
+        var isTech = currentView === "tech";
+        var tbody = document.getElementById("atlas-table-body");
+
+        tbody.innerHTML = ENTITIES.map(function (e) {
+          var lensLabel = e.gameLens === "ai_frame" ? "AI Frame" : e.gameLens.charAt(0).toUpperCase() + e.gameLens.slice(1);
+          return '<tr>' +
+            '<td><strong>' + e.icon + ' ' + e.name + '</strong></td>' +
+            '<td style="color:#57534E;' + (isTech ? "font-family:var(--mono);font-size:0.78rem;" : "") + '">' + (isTech ? e.cffTech : e.cffSimple) + '</td>' +
+            '<td class="num-cell">' + e.vision + '</td>' +
+            '<td class="num-cell">' + e.hearing + '</td>' +
+            '<td class="num-cell">' + e.smell + '</td>' +
+            '<td style="color:#57534E;">' + (isTech ? e.specTech : e.specSimple) + '</td>' +
+            '<td style="text-align:right;">' +
+              '<a class="game-link" href="perceive-game.html?lens=' + encodeURIComponent(e.gameLens) + '">Try in Game &rarr; <span style="opacity:0.78;font-weight:500;">(' + lensLabel + ')</span></a>' +
+            '</td>' +
+          '</tr>';
+        }).join("");
+      }
+
+      function escapeAttr(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function setGlobalView(nextView) {
+        currentView = nextView === "tech" ? "tech" : "simple";
+        document.body.setAttribute("data-view", currentView);
+        document.getElementById("btn-view-simple").setAttribute("aria-pressed", currentView === "simple" ? "true" : "false");
+        document.getElementById("btn-view-tech").setAttribute("aria-pressed", currentView === "tech" ? "true" : "false");
+        renderChart1();
+        renderChart2();
+        renderChart3();
+        renderAtlasTable();
+      }
+
+      document.getElementById("btn-view-simple").addEventListener("click", function () { setGlobalView("simple"); });
+      document.getElementById("btn-view-tech").addEventListener("click", function () { setGlobalView("tech"); });
+
+      // Initial render (defaults to Simple View)
+      setGlobalView("simple");
+    })();
+  </script>
+</body>
+</html>
